@@ -14,6 +14,41 @@
         </div>
     </div>
 
+    <!-- Mức hoàn thiện hồ sơ (task T4E7972) -->
+    <div class="card shadow-sm mb-4" id="hoan-thien">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 mb-0">Mức hoàn thiện hồ sơ</h2>
+                <span class="fs-4 fw-bold" th:classappend="'text-' + ${completeness.level()}"
+                      th:text="${completeness.percent()} + '%'">60%</span>
+            </div>
+            <div class="progress mb-3" role="progressbar" aria-label="Mức hoàn thiện hồ sơ"
+                 th:attr="aria-valuenow=${completeness.percent()}" aria-valuemin="0" aria-valuemax="100"
+                 style="height: 12px">
+                <div class="progress-bar" th:classappend="'bg-' + ${completeness.level()}"
+                     th:style="'width:' + ${completeness.percent()} + '%'"></div>
+            </div>
+
+            <p class="text-success mb-0" th:if="${completeness.isComplete()}">
+                Tuyệt vời! Hồ sơ của bạn đã hoàn thiện 100%.
+            </p>
+
+            <div th:unless="${completeness.isComplete()}">
+                <p class="small text-muted mb-2">Bổ sung các phần sau để hồ sơ hấp dẫn hơn với nhà tuyển dụng:</p>
+                <div class="list-group">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       th:each="item : ${completeness.missingItems()}" th:href="@{${item.link()}}">
+                        <span>
+                            <span class="fw-semibold" th:text="${item.label()}">Ảnh đại diện</span>
+                            <span class="d-block small text-muted" th:text="${item.hint()}">Gợi ý</span>
+                        </span>
+                        <span class="badge text-bg-primary rounded-pill" th:text="'+' + ${item.weight()} + '%'">+10%</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Thông tin cơ bản (task T4E7968) -->
     <div class="card shadow-sm mb-4">
         <div class="card-body p-4">

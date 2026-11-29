@@ -2,6 +2,8 @@ package com.minhduc.careerconnect.controller;
 
 import java.security.Principal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 
 import jakarta.validation.Valid;
 
@@ -15,12 +17,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minhduc.careerconnect.dto.MyProfileForm;
+import com.minhduc.careerconnect.dto.SkillCategory;
 import com.minhduc.careerconnect.dto.SkillLevel;
+import com.minhduc.careerconnect.repository.CertificateRepository.Certificate;
+import com.minhduc.careerconnect.repository.EducationRepository.Education;
+import com.minhduc.careerconnect.repository.ProfileSkillRepository.MySkill;
+import com.minhduc.careerconnect.repository.ProjectRepository.Project;
 import com.minhduc.careerconnect.repository.ProfileRepository.MyProfile;
 import com.minhduc.careerconnect.service.AvatarService;
 import com.minhduc.careerconnect.service.CertificateService;
 import com.minhduc.careerconnect.service.EducationService;
 import com.minhduc.careerconnect.service.MyProfileService;
+import com.minhduc.careerconnect.service.ProfileCompletenessCalculator;
 import com.minhduc.careerconnect.service.MySkillService;
 import com.minhduc.careerconnect.service.ProjectService;
 
@@ -37,29 +45,45 @@ public class MyProfileController {
     private final MySkillService mySkillService;
     private final ProjectService projectService;
     private final CertificateService certificateService;
+    private final ProfileCompletenessCalculator completenessCalculator;
 
     public MyProfileController(MyProfileService myProfileService, EducationService educationService,
                                MySkillService mySkillService, ProjectService projectService,
-                               CertificateService certificateService) {
+                               CertificateService certificateService,
+                               ProfileCompletenessCalculator completenessCalculator) {
         this.myProfileService = myProfileService;
         this.educationService = educationService;
         this.mySkillService = mySkillService;
         this.projectService = projectService;
         this.certificateService = certificateService;
+        this.completenessCalculator = completenessCalculator;
     }
 
     @GetMapping
     public String view(Principal principal, Model model) {
-        MyProfile profile = myProfileService.getMyProfile(principal.getName());
+        String email = principal.getName();
+        MyProfile profile = myProfileService.getMyProfile(email);
+        List<Education> educations = educationService.getMyEducations(email);
+        Map<SkillCategory, List<MySkill>> skillGroups = mySkillService.getMySkillsGrouped(email);
+        List<Project> projects = projectService.getMyProjects(email);
+        List<Certificate> certificates = certificateService.getMyCertificates(email);
+
         model.addAttribute("profile", profile);
         model.addAttribute("avatarInitial", AvatarService.initialOf(profile.fullName()));
         model.addAttribute("avatarColor", AvatarService.colorOf(profile.fullName()));
-        model.addAttribute("educations", educationService.getMyEducations(principal.getName()));
-        model.addAttribute("skillGroups", mySkillService.getMySkillsGrouped(principal.getName()));
+        model.addAttribute("educations", educations);
+        model.addAttribute("skillGroups", skillGroups);
         model.addAttribute("levels", SkillLevel.values());
-        model.addAttribute("projects", projectService.getMyProjects(principal.getName()));
+        model.addAttribute("projects", projects);
         model.addAttribute("maxProjects", ProjectService.MAX_PROJECTS);
-        model.addAttribute("certificates", certificateService.getMyCertificates(principal.getName()));
+        model.addAttribute("certificates", certificates);
+
+        // Mức hoàn thiện (task T4E7972): tính từ dữ liệu vừa tải ở trên, không truy vấn thêm
+        int skillCount = skillGroups.values().stream().mapToInt(List::size).sum();
+        model.addAttribute("completeness", completenessCalculator.calculate(new ProfileCompletenessCalculator.Input(
+                profile.hasAvatar(), profile.desiredPosition(), profile.desiredWorkLocation(), profile.phone(),
+                profile.dateOfBirth(), profile.summary(), educations.size(), skillCount, projects.size(),
+                certificates.size())));
         return "me/profile";
     }
 
