@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Hồ sơ - Career Connect</title>
+</head>
+<body>
+<!--
+  Trang xem hồ sơ đầy đủ (task T4E7971). Dùng chung cho:
+  - sinh viên xem trước hồ sơ của mình (isPreview = true)
+  - đối tác xem hồ sơ ứng viên (các task sau)
+  Không hiển thị email và số điện thoại.
+-->
+<section>
+    <div th:if="${isPreview}" class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Đây là hồ sơ của bạn <strong>đúng như đối tác sẽ thấy</strong>. Email và số điện thoại được ẩn.</span>
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/me/profile}">&laquo; Quay lại chỉnh sửa</a>
+    </div>
+
+    <!-- Đầu trang: ảnh, tên, tiêu đề -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4 d-flex flex-wrap align-items-center gap-4">
+            <div th:replace="~{fragments/avatar :: avatar(${p}, ${avatarInitial}, ${avatarColor}, 110)}"></div>
+            <div class="flex-grow-1">
+                <h1 class="h3 fw-bold mb-1" th:text="${p.fullName()}">Nguyễn Văn An</h1>
+                <p class="lead mb-2" th:if="${p.headline() != null}" th:text="${p.headline()}">Lập trình viên Java</p>
+                <div class="d-flex flex-wrap gap-3 text-muted small">
+                    <span th:if="${p.desiredPosition() != null}">Vị trí mong muốn: <strong th:text="${p.desiredPosition()}">Backend</strong></span>
+                    <span th:if="${p.desiredWorkLocation() != null}">Nơi làm việc: <strong th:text="${p.desiredWorkLocation()}">Hà Nội</strong></span>
+                    <span th:if="${p.location() != null}">Đang ở: <strong th:text="${p.location()}">Hà Nội</strong></span>
+                    <span th:if="${p.yearsExperience() != null}">Kinh nghiệm: <strong th:text="${p.yearsExperience() + ' năm'}">1 năm</strong></span>
+                </div>
+                <div class="small text-muted mt-2">
+                    <span class="badge text-bg-light border">Liên hệ: ẩn cho tới khi ứng viên chấp nhận phỏng vấn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Giới thiệu -->
+            <div class="card shadow-sm mb-4" th:if="${p.summary() != null}">
+                <div class="card-body">
+                    <h2 class="h5">Giới thiệu</h2>
+                    <p class="mb-0 text-prewrap" th:text="${p.summary()}">...</p>
+                </div>
+            </div>
+
+            <!-- Dự án -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Dự án</h2>
+                    <p class="text-muted mb-0" th:if="${p.projects().isEmpty()}">Chưa có dự án.</p>
+                    <div class="border-top pt-3 mt-3" th:each="pr, st : ${p.projects()}" th:classappend="${st.first} ? 'border-0 pt-0 mt-0'">
+                        <div class="fw-semibold" th:text="${pr.name()}">Tên dự án</div>
+                        <div class="small text-muted mb-1">
+                            <span th:text="${pr.role()}">Backend</span>
+                            <span th:if="${pr.techStack() != null}"> · <span th:text="${pr.techStack()}">Java</span></span>
+                        </div>
+                        <p class="mb-1 text-prewrap" th:if="${pr.description() != null}" th:text="${pr.description()}">Mô tả</p>
+                        <div class="d-flex gap-3 small">
+                            <a th:if="${pr.githubUrl() != null}" th:href="${pr.githubUrl()}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+                            <a th:if="${pr.demoUrl() != null}" th:href="${pr.demoUrl()}" target="_blank" rel="noopener noreferrer">Demo &#8599;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Học vấn -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Học vấn</h2>
+                    <p class="text-muted mb-0" th:if="${p.educations().isEmpty()}">Chưa có học vấn.</p>
+                    <div class="mb-2" th:each="e : ${p.educations()}">
+                        <div class="fw-semibold" th:text="${e.school()}">Trường</div>
+                        <div class="small">
+                            <span th:if="${e.degree() != null}" th:text="${e.degree() + ' · '}">Kỹ sư · </span><span th:text="${e.major()}">CNTT</span>
+                        </div>
+                        <div class="small text-muted">
+                            <span th:text="${e.startDate() != null ? #temporals.format(e.startDate(), 'MM/yyyy') : ''}">09/2022</span>
+                            – <span th:text="${e.endDate() != null ? #temporals.format(e.endDate(), 'MM/yyyy') : 'nay'}">nay</span>
+                            <span th:if="${e.gpa() != null}"> · GPA <strong th:text="${e.gpa()}">3.2</strong>/4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Kỹ năng theo nhóm -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Kỹ năng</h2>
+                    <p class="text-muted mb-0" th:if="${p.skillGroups().isEmpty()}">Chưa có kỹ năng.</p>
+                    <div class="mb-3" th:each="group : ${p.skillGroups()}">
+                        <h3 class="h6 text-uppercase text-muted small mb-1" th:text="${group.key.label}">Ngôn ngữ</h3>
+                        <div class="d-flex justify-content-between align-items-center py-1" th:each="s : ${group.value}">
+                            <span th:text="${s.name()}">Java</span>
+                            <span class="skill-dots" th:title="${levels[s.level() - 1].label}">
+                                <span class="dot" th:each="i : ${#numbers.sequence(1, 5)}" th:classappend="${i <= s.level()} ? 'filled'"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chứng chỉ -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Chứng chỉ</h2>
+                    <p class="text-muted mb-0" th:if="${p.certificates().isEmpty()}">Chưa có chứng chỉ.</p>
+                    <div class="mb-2" th:each="c : ${p.certificates()}">
+                        <div class="fw-semibold" th:text="${c.name()}">TOEIC</div>
+                        <div class="small text-muted">
+                            <span th:text="${c.issuer()}">IIG</span>
+                            <span th:if="${c.issuedDate() != null}" th:text="' · ' + ${#temporals.format(c.issuedDate(), 'MM/yyyy')}"> · 03/2025</span>
+                        </div>
+                        <span th:if="${c.hasFile()}" class="badge text-bg-success-subtle text-success-emphasis border">Có file minh chứng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
