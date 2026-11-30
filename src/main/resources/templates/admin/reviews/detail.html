@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Duyệt hồ sơ - Career Connect</title>
+</head>
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a th:href="@{/admin/reviews}">&laquo; Hàng chờ duyệt</a>
+        <span class="badge fs-6" th:classappend="'text-bg-' + ${status.badge}" th:text="${status.label}"></span>
+    </div>
+
+    <th:block th:replace="~{profiles/view :: profileContent}"></th:block>
+
+    <div class="card shadow-sm mb-4" th:if="${status.name() == 'PENDING'}">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Quyết định duyệt hồ sơ</h2>
+            <div class="row g-4">
+                <form class="col-md-4" method="post" th:action="@{/admin/reviews/{id}/approve(id=${p.profileId()})}">
+                    <p class="text-muted">Sau khi duyệt, hồ sơ sẽ được công khai.</p>
+                    <button type="submit" class="btn btn-success">Duyệt và công khai</button>
+                </form>
+                <form class="col-md-8" method="post" th:action="@{/admin/reviews/{id}/reject(id=${p.profileId()})}">
+                    <label class="form-label" for="reason">Lý do từ chối</label>
+                    <textarea class="form-control mb-2" id="reason" name="reason" rows="3"
+                              th:maxlength="${maxReasonLength}" required></textarea>
+                    <button type="submit" class="btn btn-outline-danger">Từ chối</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5">Lịch sử duyệt</h2>
+            <p class="text-muted mb-0" th:if="${history.isEmpty()}">Chưa có lượt duyệt nào.</p>
+            <div class="table-responsive" th:unless="${history.isEmpty()}">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Người duyệt</th>
+                        <th scope="col">Thời điểm</th>
+                        <th scope="col">Kết quả</th>
+                        <th scope="col">Lý do</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="review : ${history}">
+                        <td>
+                            <div th:text="${review.reviewerName()}"></div>
+                            <div class="small text-muted" th:text="${review.reviewerEmail()}"></div>
+                        </td>
+                        <td th:text="${#temporals.format(review.createdAt(), 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        <td th:text="${review.resultLabel()}"></td>
+                        <td class="text-prewrap text-break" th:text="${review.comment() ?: '—'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
