@@ -25,6 +25,8 @@
                     </th:block>
 
                     <th:block sec:authorize="hasRole('PARTNER')">
+                        <li class="nav-item"><a class="nav-link" th:href="@{/partner/company}">Thông tin công ty</a>
+                        </li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/partner/search}">Tìm ứng viên</a></li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/partner/shortlist}">Shortlist</a></li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/partner/interviews}">Yêu cầu phỏng vấn</a>
