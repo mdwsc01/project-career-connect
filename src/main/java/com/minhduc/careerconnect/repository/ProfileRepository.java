@@ -8,6 +8,8 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.minhduc.careerconnect.dto.ProfileStatus;
+
 @Repository
 public class ProfileRepository {
 
@@ -17,6 +19,13 @@ public class ProfileRepository {
     public record MyProfile(long userId, long profileId, String email, String fullName, LocalDate dateOfBirth,
                             String phone, String summary, String desiredPosition, String desiredWorkLocation,
                             String status, boolean isPublic, String slug, String avatarFile) {
+
+        /**
+         * Trạng thái dạng enum (task T4E7973).
+         */
+        public ProfileStatus statusEnum() {
+            return ProfileStatus.from(status);
+        }
 
         public boolean hasAvatar() {
             return avatarFile != null && !avatarFile.isBlank();
@@ -84,6 +93,18 @@ public class ProfileRepository {
         List<String> rows = jdbcTemplate.queryForList(
                 "SELECT avatar_url FROM profiles WHERE id = ? AND avatar_url IS NOT NULL", String.class, profileId);
         return rows.stream().findFirst();
+    }
+
+    /**
+     * Đổi trạng thái hồ sơ - task T4E7973.
+     * Chỉ cập nhật khi trạng thái hiện tại đúng là {@code from} (chống bấm 2 lần / 2 tab cùng lúc).
+     * is_public luôn đi theo trạng thái: chỉ APPROVED mới công khai.
+     *
+     * @return số dòng được cập nhật: 1 = thành công, 0 = trạng thái đã bị đổi trước đó
+     */
+    public int updateStatus(long profileId, ProfileStatus from, ProfileStatus to) {
+        return jdbcTemplate.update("UPDATE profiles SET status = ?, is_public = ? WHERE id = ? AND status = ?",
+                to.name(), to.isPublic(), profileId, from.name());
     }
 
     /**

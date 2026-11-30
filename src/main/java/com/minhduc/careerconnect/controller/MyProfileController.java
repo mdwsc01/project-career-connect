@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,22 +18,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minhduc.careerconnect.dto.MyProfileForm;
+import com.minhduc.careerconnect.dto.ProfileCompleteness;
+import com.minhduc.careerconnect.dto.ProfileStatus;
 import com.minhduc.careerconnect.dto.SkillCategory;
 import com.minhduc.careerconnect.dto.SkillLevel;
+import com.minhduc.careerconnect.exception.BusinessException;
 import com.minhduc.careerconnect.repository.CertificateRepository.Certificate;
 import com.minhduc.careerconnect.repository.EducationRepository.Education;
 import com.minhduc.careerconnect.repository.ProfileSkillRepository.MySkill;
 import com.minhduc.careerconnect.repository.ProjectRepository.Project;
 import com.minhduc.careerconnect.repository.ProfileRepository.MyProfile;
+import com.minhduc.careerconnect.repository.ProfileReviewRepository;
 import com.minhduc.careerconnect.service.AvatarService;
 import com.minhduc.careerconnect.service.CertificateService;
 import com.minhduc.careerconnect.service.EducationService;
 import com.minhduc.careerconnect.service.MyProfileService;
 import com.minhduc.careerconnect.service.ProfileCompletenessCalculator;
+import com.minhduc.careerconnect.service.ProfileStatusService;
 import com.minhduc.careerconnect.service.MySkillService;
 import com.minhduc.careerconnect.service.ProjectService;
 
-/** Trang "Hồ sơ của tôi" - chỉ STUDENT (SecurityConfig chặn /me/**), chỉ hồ sơ của chính mình. */
+/**
+ * Trang "Hồ sơ của tôi" - chỉ STUDENT (SecurityConfig chặn /me/**), chỉ hồ sơ của chính mình.
+ */
 @Controller
 @RequestMapping("/me/profile")
 public class MyProfileController {
@@ -46,17 +54,23 @@ public class MyProfileController {
     private final ProjectService projectService;
     private final CertificateService certificateService;
     private final ProfileCompletenessCalculator completenessCalculator;
+    private final ProfileStatusService profileStatusService;
+    private final ProfileReviewRepository profileReviewRepository;
 
     public MyProfileController(MyProfileService myProfileService, EducationService educationService,
                                MySkillService mySkillService, ProjectService projectService,
                                CertificateService certificateService,
-                               ProfileCompletenessCalculator completenessCalculator) {
+                               ProfileCompletenessCalculator completenessCalculator,
+                               ProfileStatusService profileStatusService,
+                               ProfileReviewRepository profileReviewRepository) {
         this.myProfileService = myProfileService;
         this.educationService = educationService;
         this.mySkillService = mySkillService;
         this.projectService = projectService;
         this.certificateService = certificateService;
         this.completenessCalculator = completenessCalculator;
+        this.profileStatusService = profileStatusService;
+        this.profileReviewRepository = profileReviewRepository;
     }
 
     @GetMapping
@@ -80,11 +94,51 @@ public class MyProfileController {
 
         // Mức hoàn thiện (task T4E7972): tính từ dữ liệu vừa tải ở trên, không truy vấn thêm
         int skillCount = skillGroups.values().stream().mapToInt(List::size).sum();
-        model.addAttribute("completeness", completenessCalculator.calculate(new ProfileCompletenessCalculator.Input(
+        ProfileCompleteness completeness = completenessCalculator.calculate(new ProfileCompletenessCalculator.Input(
                 profile.hasAvatar(), profile.desiredPosition(), profile.desiredWorkLocation(), profile.phone(),
                 profile.dateOfBirth(), profile.summary(), educations.size(), skillCount, projects.size(),
-                certificates.size())));
+                certificates.size()));
+        model.addAttribute("completeness", completeness);
+
+        // Trạng thái hồ sơ (task T4E7973)
+        ProfileStatus status = profile.statusEnum();
+        model.addAttribute("status", status);
+        model.addAttribute("submitBlockers", ProfileStatusService.submitBlockers(completeness.percent(), skillCount));
+        model.addAttribute("minPercentToSubmit", ProfileStatusService.MIN_PERCENT_TO_SUBMIT);
+        model.addAttribute("minSkillsToSubmit", ProfileStatusService.MIN_SKILLS_TO_SUBMIT);
+        if (status == ProfileStatus.REJECTED) {
+            profileReviewRepository.findLatestRejectComment(profile.profileId())
+                    .ifPresent(comment -> model.addAttribute("rejectComment", comment));
+        }
         return "me/profile";
+    }
+
+    /**
+     * Gửi duyệt: Riêng tư / Bị từ chối -> Chờ duyệt (task T4E7973). Không đủ điều kiện -> BusinessException.
+     */
+    @PostMapping("/submit")
+    public String submit(Principal principal, RedirectAttributes redirectAttributes) {
+        profileStatusService.submit(principal.getName());
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã gửi hồ sơ cho quản trị viên duyệt. Bạn có thể rút về Riêng tư bất kỳ lúc nào.");
+        return "redirect:/me/profile";
+    }
+
+    /**
+     * Rút về Riêng tư: hồ sơ không còn hiện với đối tác và không còn chờ duyệt (task T4E7973).
+     */
+    @PostMapping("/withdraw")
+    public String withdraw(Principal principal, RedirectAttributes redirectAttributes) {
+        profileStatusService.withdraw(principal.getName());
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã chuyển hồ sơ về Riêng tư. Đối tác không còn xem được hồ sơ của bạn.");
+        return "redirect:/me/profile";
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public String handleProfileError(BusinessException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        return "redirect:/me/profile";
     }
 
     @GetMapping("/edit")
@@ -105,7 +159,9 @@ public class MyProfileController {
         return "redirect:/me/profile";
     }
 
-    /** Ngoài @Past: không trước 1950 và đủ 15 tuổi. */
+    /**
+     * Ngoài @Past: không trước 1950 và đủ 15 tuổi.
+     */
     private void validateBirthDateRange(MyProfileForm form, BindingResult bindingResult) {
         LocalDate dob = form.getDateOfBirth();
         if (dob == null || bindingResult.hasFieldErrors("dateOfBirth")) {

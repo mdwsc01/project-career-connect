@@ -14,6 +14,97 @@
         </div>
     </div>
 
+    <!-- Trạng thái hồ sơ: gửi duyệt / rút về Riêng tư (task T4E7973) -->
+    <div class="card shadow-sm mb-4" id="trang-thai">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Trạng thái hồ sơ</h2>
+                <span class="badge fs-6" th:classappend="'text-bg-' + ${status.badge}"
+                      th:text="${status.label}">Riêng tư</span>
+            </div>
+
+            <!-- Các bước: Riêng tư -> Chờ duyệt -> Công khai -->
+            <ol class="status-steps list-unstyled d-flex flex-wrap gap-2 small mb-3">
+                <li th:classappend="${status.name() == 'DRAFT'} ? 'current'">1. Riêng tư</li>
+                <li aria-hidden="true">&#8594;</li>
+                <li th:classappend="${status.name() == 'PENDING'} ? 'current'">2. Chờ duyệt</li>
+                <li aria-hidden="true">&#8594;</li>
+                <li th:classappend="${status.name() == 'APPROVED'} ? 'current' : (${status.name() == 'REJECTED'} ? 'current rejected')"
+                    th:text="${status.name() == 'REJECTED'} ? '3. Bị từ chối' : '3. Công khai'">3. Công khai
+                </li>
+            </ol>
+
+            <th:block th:switch="${status.name()}">
+                <p th:case="'DRAFT'" class="mb-3">
+                    Hồ sơ đang <strong>riêng tư</strong>: chỉ bạn xem được. Gửi duyệt để quản trị viên kiểm tra,
+                    được duyệt thì đối tác mới tìm thấy bạn.
+                </p>
+                <p th:case="'PENDING'" class="mb-3">
+                    Hồ sơ đang <strong>chờ quản trị viên duyệt</strong>. Đối tác chưa xem được hồ sơ.
+                </p>
+                <p th:case="'APPROVED'" class="mb-3">
+                    Hồ sơ đã được duyệt và đang <strong>công khai</strong>: đối tác có thể tìm và xem hồ sơ của bạn.
+                </p>
+                <div th:case="'REJECTED'" class="mb-3">
+                    <p class="mb-2">Hồ sơ <strong>bị từ chối</strong>. Hãy sửa theo góp ý rồi gửi duyệt lại.</p>
+                    <div class="alert alert-danger mb-0 py-2" th:if="${rejectComment != null}">
+                        <span class="fw-semibold">Góp ý của quản trị viên:</span>
+                        <span class="text-prewrap" th:text="${rejectComment}">Bổ sung dự án thực tế.</span>
+                    </div>
+                </div>
+            </th:block>
+
+            <!-- Chưa đủ điều kiện gửi duyệt -->
+            <div class="alert alert-warning py-2" th:if="${status.canSubmit() and !submitBlockers.isEmpty()}">
+                <div class="fw-semibold mb-1">
+                    Cần hoàn thiện từ <span th:text="${minPercentToSubmit}">60</span>% và có ít nhất
+                    <span th:text="${minSkillsToSubmit}">3</span> kỹ năng mới gửi duyệt được:
+                </div>
+                <ul class="mb-0">
+                    <li th:each="reason : ${submitBlockers}" th:text="${reason}">Lý do</li>
+                </ul>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <th:block th:if="${status.canSubmit()}">
+                    <form th:if="${submitBlockers.isEmpty()}" th:action="@{/me/profile/submit}" method="post">
+                        <button type="submit" class="btn btn-success"
+                                th:text="${status.name() == 'REJECTED'} ? 'Gửi duyệt lại' : 'Gửi duyệt'">Gửi duyệt
+                        </button>
+                    </form>
+                    <button th:unless="${submitBlockers.isEmpty()}" type="button" class="btn btn-success" disabled
+                            th:text="${status.name() == 'REJECTED'} ? 'Gửi duyệt lại' : 'Gửi duyệt'">Gửi duyệt
+                    </button>
+                </th:block>
+                <button th:if="${status.canWithdraw()}" type="button" class="btn btn-outline-secondary"
+                        data-bs-toggle="modal" data-bs-target="#withdrawProfile">Rút về Riêng tư
+                </button>
+            </div>
+
+            <!-- Hộp xác nhận rút về Riêng tư -->
+            <div class="modal fade" id="withdrawProfile" tabindex="-1" aria-hidden="true"
+                 th:if="${status.canWithdraw()}">
+                <div class="modal-dialog">
+                    <form class="modal-content" th:action="@{/me/profile/withdraw}" method="post">
+                        <div class="modal-header">
+                            <h3 class="modal-title h5">Rút hồ sơ về Riêng tư</h3>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body text-wrap">
+                            <span th:if="${status.name() == 'APPROVED'}">Đối tác sẽ không còn tìm thấy và xem được hồ sơ của bạn.</span>
+                            <span th:if="${status.name() == 'PENDING'}">Yêu cầu duyệt đang chờ sẽ bị huỷ.</span>
+                            Muốn công khai lại, bạn cần gửi duyệt lại từ đầu.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Huỷ</button>
+                            <button type="submit" class="btn btn-danger">Rút về Riêng tư</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Mức hoàn thiện hồ sơ (task T4E7972) -->
     <div class="card shadow-sm mb-4" id="hoan-thien">
         <div class="card-body p-4">
@@ -42,7 +133,8 @@
                             <span class="fw-semibold" th:text="${item.label()}">Ảnh đại diện</span>
                             <span class="d-block small text-muted" th:text="${item.hint()}">Gợi ý</span>
                         </span>
-                        <span class="badge text-bg-primary rounded-pill" th:text="'+' + ${item.weight()} + '%'">+10%</span>
+                        <span class="badge text-bg-primary rounded-pill"
+                              th:text="'+' + ${item.weight()} + '%'">+10%</span>
                     </a>
                 </div>
             </div>
@@ -59,14 +151,8 @@
                     <span class="avatar-edit small">Đổi ảnh</span>
                 </a>
                 <h2 class="h4 mb-0" th:text="${profile.fullName()}">Nguyễn Văn An</h2>
-                <th:block th:switch="${profile.status()}">
-                    <span th:case="'DRAFT'" class="badge text-bg-secondary">Nháp</span>
-                    <span th:case="'PENDING'" class="badge text-bg-warning">Chờ duyệt</span>
-                    <span th:case="'APPROVED'" class="badge text-bg-success">Đã duyệt</span>
-                    <span th:case="'REJECTED'" class="badge text-bg-danger">Bị từ chối</span>
-                </th:block>
-                <span class="badge text-bg-light border"
-                      th:text="${profile.isPublic()} ? 'Công khai' : 'Riêng tư'">Riêng tư</span>
+                <span class="badge" th:classappend="'text-bg-' + ${status.badge}"
+                      th:text="${status.label}">Riêng tư</span>
             </div>
 
             <dl class="row mb-0">
@@ -75,20 +161,31 @@
 
                 <dt class="col-sm-4 text-muted fw-normal">Ngày sinh</dt>
                 <dd class="col-sm-8"
-                    th:text="${profile.dateOfBirth() != null ? #temporals.format(profile.dateOfBirth(), 'dd/MM/yyyy') : 'Chưa cập nhật'}">01/01/2004</dd>
+                    th:text="${profile.dateOfBirth() != null ? #temporals.format(profile.dateOfBirth(), 'dd/MM/yyyy') : 'Chưa cập nhật'}">
+                    01/01/2004
+                </dd>
 
                 <dt class="col-sm-4 text-muted fw-normal">Số điện thoại</dt>
-                <dd class="col-sm-8" th:text="${profile.phone() != null ? profile.phone() : 'Chưa cập nhật'}">0912345678</dd>
+                <dd class="col-sm-8" th:text="${profile.phone() != null ? profile.phone() : 'Chưa cập nhật'}">
+                    0912345678
+                </dd>
 
                 <dt class="col-sm-4 text-muted fw-normal">Vị trí mong muốn</dt>
-                <dd class="col-sm-8" th:text="${profile.desiredPosition() != null ? profile.desiredPosition() : 'Chưa cập nhật'}">Backend Developer</dd>
+                <dd class="col-sm-8"
+                    th:text="${profile.desiredPosition() != null ? profile.desiredPosition() : 'Chưa cập nhật'}">Backend
+                    Developer
+                </dd>
 
                 <dt class="col-sm-4 text-muted fw-normal">Nơi làm việc mong muốn</dt>
-                <dd class="col-sm-8" th:text="${profile.desiredWorkLocation() != null ? profile.desiredWorkLocation() : 'Chưa cập nhật'}">Hà Nội</dd>
+                <dd class="col-sm-8"
+                    th:text="${profile.desiredWorkLocation() != null ? profile.desiredWorkLocation() : 'Chưa cập nhật'}">
+                    Hà Nội
+                </dd>
 
                 <dt class="col-sm-4 text-muted fw-normal">Giới thiệu bản thân</dt>
                 <dd class="col-sm-8 mb-0 text-prewrap"
-                    th:text="${profile.summary() != null ? profile.summary() : 'Chưa cập nhật'}">...</dd>
+                    th:text="${profile.summary() != null ? profile.summary() : 'Chưa cập nhật'}">...
+                </dd>
             </dl>
         </div>
     </div>
@@ -100,12 +197,14 @@
             <a class="btn btn-sm btn-outline-primary" th:href="@{/me/skills}">Quản lý kỹ năng</a>
         </div>
         <div class="card-body">
-            <p class="text-muted mb-0" th:if="${skillGroups.isEmpty()}">Chưa có kỹ năng nào. Hãy thêm kỹ năng để nhà tuyển dụng tìm thấy bạn.</p>
+            <p class="text-muted mb-0" th:if="${skillGroups.isEmpty()}">Chưa có kỹ năng nào. Hãy thêm kỹ năng để nhà
+                tuyển dụng tìm thấy bạn.</p>
             <div class="row g-3">
                 <div class="col-md-6" th:each="group : ${skillGroups}">
                     <h3 class="h6 text-uppercase text-muted mb-2" th:text="${group.key.label}">Ngôn ngữ</h3>
                     <ul class="list-unstyled mb-0">
-                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom" th:each="s : ${group.value}">
+                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom"
+                            th:each="s : ${group.value}">
                             <span th:text="${s.name()}">Java</span>
                             <span class="skill-dots" th:title="${levels[s.level() - 1].label}">
                                 <span class="dot" th:each="i : ${#numbers.sequence(1, 5)}"
@@ -144,17 +243,20 @@
                     <div class="d-flex align-items-start gap-2">
                         <a class="btn btn-sm btn-outline-secondary" th:href="@{/me/educations/{id}/edit(id=${e.id()})}">Sửa</a>
                         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
-                                th:attr="data-bs-target='#deleteEducation' + ${e.id()}">Xoá</button>
+                                th:attr="data-bs-target='#deleteEducation' + ${e.id()}">Xoá
+                        </button>
                     </div>
                 </div>
 
                 <!-- Hộp xác nhận xoá -->
                 <div class="modal fade" th:id="'deleteEducation' + ${e.id()}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" th:action="@{/me/educations/{id}/delete(id=${e.id()})}" method="post">
+                        <form class="modal-content" th:action="@{/me/educations/{id}/delete(id=${e.id()})}"
+                              method="post">
                             <div class="modal-header">
                                 <h3 class="modal-title h5">Xoá học vấn</h3>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
                             </div>
                             <div class="modal-body">
                                 Bạn có chắc muốn xoá học vấn tại <strong th:text="${e.school()}">trường</strong>?
@@ -175,7 +277,8 @@
     <div class="card shadow-sm mb-4" id="du-an">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h2 class="h5 mb-0">Dự án
-                <span class="small text-muted fw-normal" th:text="'(' + ${projects.size()} + '/' + ${maxProjects} + ')'">(0/20)</span>
+                <span class="small text-muted fw-normal"
+                      th:text="'(' + ${projects.size()} + '/' + ${maxProjects} + ')'">(0/20)</span>
             </h2>
             <a th:if="${projects.size() < maxProjects}" class="btn btn-sm btn-outline-primary"
                th:href="@{/me/projects/new}">+ Thêm dự án</a>
@@ -191,9 +294,11 @@
                         <div class="fw-semibold" th:text="${pr.name()}">Tên dự án</div>
                         <div class="small text-muted mb-1">
                             <span th:text="${pr.role()}">Backend</span>
-                            <span th:if="${pr.techStack() != null}"> · <span th:text="${pr.techStack()}">Spring Boot</span></span>
+                            <span th:if="${pr.techStack() != null}"> · <span
+                                    th:text="${pr.techStack()}">Spring Boot</span></span>
                         </div>
-                        <p class="mb-1 text-prewrap" th:if="${pr.description() != null}" th:text="${pr.description()}">Mô tả</p>
+                        <p class="mb-1 text-prewrap" th:if="${pr.description() != null}" th:text="${pr.description()}">
+                            Mô tả</p>
                         <div class="d-flex flex-wrap gap-3 small">
                             <!-- Link mở tab mới; noopener noreferrer để trang ngoài không điều khiển được tab này -->
                             <a th:if="${pr.githubUrl() != null}" th:href="${pr.githubUrl()}"
@@ -205,16 +310,19 @@
                     <div class="d-flex align-items-start gap-2">
                         <a class="btn btn-sm btn-outline-secondary" th:href="@{/me/projects/{id}/edit(id=${pr.id()})}">Sửa</a>
                         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
-                                th:attr="data-bs-target='#deleteProject' + ${pr.id()}">Xoá</button>
+                                th:attr="data-bs-target='#deleteProject' + ${pr.id()}">Xoá
+                        </button>
                     </div>
                 </div>
 
                 <div class="modal fade" th:id="'deleteProject' + ${pr.id()}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" th:action="@{/me/projects/{id}/delete(id=${pr.id()})}" method="post">
+                        <form class="modal-content" th:action="@{/me/projects/{id}/delete(id=${pr.id()})}"
+                              method="post">
                             <div class="modal-header">
                                 <h3 class="modal-title h5">Xoá dự án</h3>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
                             </div>
                             <div class="modal-body">
                                 Bạn có chắc muốn xoá dự án <strong th:text="${pr.name()}">tên</strong>?
@@ -254,26 +362,31 @@
                             <span class="text-muted" th:text="${c.fileOriginalName()}">file.pdf</span>
                             <span class="text-muted" th:if="${c.fileSize() != null}"
                                   th:text="'(' + ${#numbers.formatDecimal(c.fileSize() / 1024.0, 1, 0)} + ' KB)'">(120 KB)</span>
-                            · <a th:href="@{/files/certificates/{id}(id=${c.id()})}" target="_blank" rel="noopener noreferrer">Xem &#8599;</a>
+                            · <a th:href="@{/files/certificates/{id}(id=${c.id()})}" target="_blank"
+                                 rel="noopener noreferrer">Xem &#8599;</a>
                             · <a th:href="@{/files/certificates/{id}(id=${c.id()}, download=true)}">Tải về</a>
                         </div>
                         <div class="small text-muted mt-1" th:unless="${c.hasFile()}">Chưa có file minh chứng</div>
                     </div>
                     <div class="d-flex align-items-start">
                         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
-                                th:attr="data-bs-target='#deleteCertificate' + ${c.id()}">Xoá</button>
+                                th:attr="data-bs-target='#deleteCertificate' + ${c.id()}">Xoá
+                        </button>
                     </div>
                 </div>
 
                 <div class="modal fade" th:id="'deleteCertificate' + ${c.id()}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" th:action="@{/me/certificates/{id}/delete(id=${c.id()})}" method="post">
+                        <form class="modal-content" th:action="@{/me/certificates/{id}/delete(id=${c.id()})}"
+                              method="post">
                             <div class="modal-header">
                                 <h3 class="modal-title h5">Xoá chứng chỉ</h3>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Đóng"></button>
                             </div>
                             <div class="modal-body">
-                                Xoá chứng chỉ <strong th:text="${c.name()}">tên</strong>? File minh chứng cũng sẽ bị xoá.
+                                Xoá chứng chỉ <strong th:text="${c.name()}">tên</strong>? File minh chứng cũng sẽ bị
+                                xoá.
                                 Thao tác này không thể hoàn tác.
                             </div>
                             <div class="modal-footer">
