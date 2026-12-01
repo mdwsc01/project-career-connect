@@ -24,7 +24,7 @@ class MyProfileControllerTest {
         doNothing().doThrow(new BusinessException(message)).when(profileStatusService).submit(email);
 
         MockMvc mvc = standaloneSetup(new MyProfileController(
-                null, null, null, null, null, null, profileStatusService, null))
+                null, null, null, null, null, null, profileStatusService, null, null))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
         MockHttpSession session = new MockHttpSession();

@@ -83,7 +83,10 @@
                     </thead>
                     <tbody>
                     <tr th:each="candidate : ${result.content}">
-                        <td class="fw-semibold" th:text="${candidate.fullName()}"></td>
+                        <td class="fw-semibold">
+                            <a th:href="@{/partner/candidates/{id}(id=${candidate.id()})}"
+                               th:text="${candidate.fullName()}"></a>
+                        </td>
                         <td th:text="${candidate.desiredPosition() ?: 'Chưa cập nhật'}"></td>
                         <td th:text="${candidate.workLocation() ?: 'Chưa cập nhật'}"></td>
                         <td th:text="|${candidate.completeness()}%|"></td>
