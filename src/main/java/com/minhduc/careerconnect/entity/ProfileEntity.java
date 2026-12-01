@@ -1,5 +1,7 @@
 package com.minhduc.careerconnect.entity;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -18,7 +20,7 @@ import org.hibernate.annotations.Immutable;
  * Bảng profiles - chỉ đọc, dùng cho trang xem hồ sơ (task T4E7971).
  * Các danh sách con mặc định LAZY; repository nạp chúng bằng JOIN FETCH để tránh N+1.
  * Dùng Set (không dùng List) để Hibernate cho phép fetch nhiều danh sách mà không lỗi MultipleBagFetchException.
- * Không ánh xạ email/số điện thoại vì trang này phải ẩn hai thông tin đó.
+ * Ngày sinh và số điện thoại chỉ dùng để tính điểm hoàn thiện khi tìm ứng viên.
  */
 @Entity
 @Immutable
@@ -56,6 +58,14 @@ public class ProfileEntity {
     @Column(name = "avatar_url")
     private String avatarFile;
 
+    private String phone;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     @OneToMany(mappedBy = "profile")
     private Set<EducationEntity> educations = new LinkedHashSet<>();
 
@@ -71,19 +81,63 @@ public class ProfileEntity {
     protected ProfileEntity() {
     }
 
-    public Long getId() { return id; }
-    public UserEntity getUser() { return user; }
-    public String getHeadline() { return headline; }
-    public String getSummary() { return summary; }
-    public String getLocation() { return location; }
-    public String getDesiredPosition() { return desiredPosition; }
-    public String getDesiredWorkLocation() { return desiredWorkLocation; }
-    public Integer getYearsExperience() { return yearsExperience; }
-    public String getStatus() { return status; }
-    public Boolean getIsPublic() { return isPublic; }
-    public String getAvatarFile() { return avatarFile; }
-    public Set<EducationEntity> getEducations() { return educations; }
-    public Set<ProfileSkillEntity> getSkills() { return skills; }
-    public Set<ProjectEntity> getProjects() { return projects; }
-    public Set<CertificateEntity> getCertificates() { return certificates; }
+    public Long getId() {
+        return id;
+    }
+
+    public UserEntity getUser() {
+        return user;
+    }
+
+    public String getHeadline() {
+        return headline;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public String getDesiredPosition() {
+        return desiredPosition;
+    }
+
+    public String getDesiredWorkLocation() {
+        return desiredWorkLocation;
+    }
+
+    public Integer getYearsExperience() {
+        return yearsExperience;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public Boolean getIsPublic() {
+        return isPublic;
+    }
+
+    public String getAvatarFile() {
+        return avatarFile;
+    }
+
+    public Set<EducationEntity> getEducations() {
+        return educations;
+    }
+
+    public Set<ProfileSkillEntity> getSkills() {
+        return skills;
+    }
+
+    public Set<ProjectEntity> getProjects() {
+        return projects;
+    }
+
+    public Set<CertificateEntity> getCertificates() {
+        return certificates;
+    }
 }

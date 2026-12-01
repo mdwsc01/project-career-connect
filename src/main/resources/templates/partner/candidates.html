@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Tìm ứng viên - Career Connect</title>
+</head>
+<body>
+<section>
+    <h1 class="h3 fw-bold mb-3">Tìm ứng viên</h1>
+    <form method="get" th:action="@{/partner/candidates}" class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label for="q" class="form-label">Họ tên hoặc vị trí mong muốn</label>
+                    <input id="q" name="q" class="form-control" maxlength="150" th:value="${filter.keyword()}">
+                </div>
+                <div class="col-md-4">
+                    <label for="location" class="form-label">Nơi làm việc mong muốn</label>
+                    <input id="location" name="location" class="form-control" maxlength="150"
+                           th:value="${filter.workLocation()}">
+                </div>
+                <div class="col-md-3">
+                    <label for="sort" class="form-label">Sắp xếp</label>
+                    <select id="sort" name="sort" class="form-select">
+                        <option value="UPDATED" th:selected="${filter.sort().name() == 'UPDATED'}">Mới cập nhật</option>
+                        <option value="COMPLETENESS" th:selected="${filter.sort().name() == 'COMPLETENESS'}">Mức hoàn
+                            thiện
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <fieldset class="mt-3">
+                <legend class="fs-6 mb-1">Kỹ năng</legend>
+                <p class="form-text mb-2">Ứng viên phải đạt mức tối thiểu của tất cả kỹ năng đã chọn.</p>
+                <div id="candidate-skill-rows" th:attr="data-max=${maxSkills}">
+                    <div class="row g-2 mb-2 align-items-end" data-skill-row th:each="row : ${skillRows}">
+                        <div class="col-sm-6">
+                            <select name="skill" class="form-select" aria-label="Kỹ năng">
+                                <option value="">Chọn kỹ năng</option>
+                                <option th:each="skill : ${skillOptions}" th:value="${skill.id()}"
+                                        th:selected="${skill.id() == row.skillId()}" th:text="${skill.name()}"></option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <select name="level" class="form-select" aria-label="Mức kỹ năng tối thiểu">
+                                <option th:each="level : ${levels}" th:value="${level.value}"
+                                        th:selected="${level.value == row.minimumLevel()}"
+                                        th:text="|${level.value} — ${level.label}|"></option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2">
+                            <button type="button" class="btn btn-outline-secondary" data-remove-skill hidden>Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="candidate-add-skill" hidden>Thêm kỹ
+                    năng
+                </button>
+            </fieldset>
+            <p th:if="${filterError}" th:text="${filterError}" class="text-danger mt-3 mb-0" role="alert"></p>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Tìm ứng viên</button>
+                <a class="btn btn-outline-secondary" th:href="@{/partner/candidates}">Đặt lại</a>
+            </div>
+        </div>
+    </form>
+
+    <div th:unless="${filterError}">
+        <h2 class="h5 mb-3" th:text="|${result.totalElements} ứng viên|"></h2>
+        <div class="card shadow-sm">
+            <p class="card-body text-muted mb-0" th:if="${result.isEmpty()}">Không tìm thấy ứng viên phù hợp.</p>
+            <div class="table-responsive" th:unless="${result.isEmpty()}">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Họ tên</th>
+                        <th scope="col">Vị trí mong muốn</th>
+                        <th scope="col">Nơi làm việc mong muốn</th>
+                        <th scope="col">Mức hoàn thiện</th>
+                        <th scope="col">Cập nhật</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="candidate : ${result.content}">
+                        <td class="fw-semibold" th:text="${candidate.fullName()}"></td>
+                        <td th:text="${candidate.desiredPosition() ?: 'Chưa cập nhật'}"></td>
+                        <td th:text="${candidate.workLocation() ?: 'Chưa cập nhật'}"></td>
+                        <td th:text="|${candidate.completeness()}%|"></td>
+                        <td th:text="${#temporals.format(candidate.updatedAt(), 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <nav class="d-flex align-items-center justify-content-center gap-3 mt-3"
+             th:if="${result.totalPages > 1}" aria-label="Phân trang ứng viên">
+            <a class="btn btn-sm btn-outline-secondary" th:if="${result.hasPrevious()}"
+               th:href="@{/partner/candidates(q=${filter.keyword()},location=${filter.workLocation()},sort=${filter.sort().name()},skill=${skillIds},level=${minimumLevels},page=${result.number})}">Trang
+                trước</a>
+            <span th:text="|Trang ${result.number + 1}/${result.totalPages}|"></span>
+            <a class="btn btn-sm btn-outline-secondary" th:if="${result.hasNext()}"
+               th:href="@{/partner/candidates(q=${filter.keyword()},location=${filter.workLocation()},sort=${filter.sort().name()},skill=${skillIds},level=${minimumLevels},page=${result.number + 2})}">Trang
+                sau</a>
+        </nav>
+    </div>
+    <script th:src="@{/js/candidate-filters.js}" defer></script>
+</section>
+</body>
+</html>
