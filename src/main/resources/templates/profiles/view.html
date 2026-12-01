@@ -8,10 +8,12 @@
 <!--
   Trang xem hồ sơ đầy đủ (task T4E7971). Dùng chung cho:
   - sinh viên xem trước hồ sơ của mình (isPreview = true)
-  - đối tác xem hồ sơ ứng viên (các task sau)
+  - đối tác xem hồ sơ công khai
   Không hiển thị email và số điện thoại.
 -->
 <section>
+    <a th:if="${isPreview == false}" class="d-inline-block mb-3"
+       th:href="@{/partner/candidates}">&laquo; Tìm ứng viên</a>
     <div th:if="${isPreview}"
          class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span>Đây là hồ sơ của bạn <strong>đúng như đối tác sẽ thấy</strong>. Email và số điện thoại được ẩn.</span>

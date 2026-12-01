@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.minhduc.careerconnect.dto.ProfilePreview;
+import com.minhduc.careerconnect.dto.ProfileStatus;
 import com.minhduc.careerconnect.dto.ProfilePreview.CertificateItem;
 import com.minhduc.careerconnect.dto.ProfilePreview.EducationItem;
 import com.minhduc.careerconnect.dto.ProfilePreview.ProjectItem;
@@ -22,6 +23,7 @@ import com.minhduc.careerconnect.entity.ProjectEntity;
 import com.minhduc.careerconnect.exception.ResourceNotFoundException;
 import com.minhduc.careerconnect.repository.ProfilePreviewRepository;
 import com.minhduc.careerconnect.repository.ProfileRepository;
+import com.minhduc.careerconnect.repository.ProfileViewRepository;
 
 /** Dựng trang xem hồ sơ đầy đủ với số câu SQL cố định (task T4E7971). */
 @Service
@@ -29,10 +31,25 @@ public class ProfilePreviewService {
 
     private final ProfilePreviewRepository previewRepository;
     private final ProfileRepository profileRepository;
+    private final ProfileViewRepository views;
 
-    public ProfilePreviewService(ProfilePreviewRepository previewRepository, ProfileRepository profileRepository) {
+    public ProfilePreviewService(ProfilePreviewRepository previewRepository, ProfileRepository profileRepository,
+                                 ProfileViewRepository views) {
         this.previewRepository = previewRepository;
         this.profileRepository = profileRepository;
+        this.views = views;
+    }
+
+    @Transactional
+    public ProfilePreview getPartnerPreview(long profileId, String viewerEmail) {
+        if (views.recordPartnerView(profileId, viewerEmail) != 1) {
+            throw new ResourceNotFoundException("Hồ sơ", profileId);
+        }
+        ProfilePreview preview = getPreview(profileId);
+        if (!preview.isPublic() || ProfileStatus.from(preview.status()) != ProfileStatus.APPROVED) {
+            throw new ResourceNotFoundException("Hồ sơ", profileId);
+        }
+        return preview;
     }
 
     /** Xem trước hồ sơ của chính mình (gọi nội bộ getPreview nên transaction phải đặt ở đây). */

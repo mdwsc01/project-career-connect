@@ -29,6 +29,7 @@ import com.minhduc.careerconnect.repository.ProfileSkillRepository.MySkill;
 import com.minhduc.careerconnect.repository.ProjectRepository.Project;
 import com.minhduc.careerconnect.repository.ProfileRepository.MyProfile;
 import com.minhduc.careerconnect.repository.ProfileReviewRepository;
+import com.minhduc.careerconnect.repository.ProfileViewRepository;
 import com.minhduc.careerconnect.service.AvatarService;
 import com.minhduc.careerconnect.service.CertificateService;
 import com.minhduc.careerconnect.service.EducationService;
@@ -56,13 +57,15 @@ public class MyProfileController {
     private final ProfileCompletenessCalculator completenessCalculator;
     private final ProfileStatusService profileStatusService;
     private final ProfileReviewRepository profileReviewRepository;
+    private final ProfileViewRepository profileViewRepository;
 
     public MyProfileController(MyProfileService myProfileService, EducationService educationService,
                                MySkillService mySkillService, ProjectService projectService,
                                CertificateService certificateService,
                                ProfileCompletenessCalculator completenessCalculator,
                                ProfileStatusService profileStatusService,
-                               ProfileReviewRepository profileReviewRepository) {
+                               ProfileReviewRepository profileReviewRepository,
+                               ProfileViewRepository profileViewRepository) {
         this.myProfileService = myProfileService;
         this.educationService = educationService;
         this.mySkillService = mySkillService;
@@ -71,6 +74,7 @@ public class MyProfileController {
         this.completenessCalculator = completenessCalculator;
         this.profileStatusService = profileStatusService;
         this.profileReviewRepository = profileReviewRepository;
+        this.profileViewRepository = profileViewRepository;
     }
 
     @GetMapping
@@ -83,6 +87,7 @@ public class MyProfileController {
         List<Certificate> certificates = certificateService.getMyCertificates(email);
 
         model.addAttribute("profile", profile);
+        model.addAttribute("partnerViewCount", profileViewRepository.countByProfileId(profile.profileId()));
         model.addAttribute("avatarInitial", AvatarService.initialOf(profile.fullName()));
         model.addAttribute("avatarColor", AvatarService.colorOf(profile.fullName()));
         model.addAttribute("educations", educations);

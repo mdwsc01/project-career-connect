@@ -7,7 +7,10 @@
 <body>
 <section>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 fw-bold mb-0">Hồ sơ của tôi</h1>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Hồ sơ của tôi</h1>
+            <p class="text-muted mb-0"><strong th:text="${partnerViewCount}">0</strong> lượt xem từ đối tác</p>
+        </div>
         <div class="d-flex gap-2">
             <a class="btn btn-outline-primary" th:href="@{/me/profile/preview}">Xem như đối tác</a>
             <a class="btn btn-primary" th:href="@{/me/profile/edit}">Sửa hồ sơ</a>
