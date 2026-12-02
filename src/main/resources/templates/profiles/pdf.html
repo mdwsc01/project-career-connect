@@ -1,0 +1,79 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hồ sơ năng lực</title>
+    <style type="text/css">
+        @page {
+            size: A4;
+            margin: 15mm 17mm 17mm;
+            @bottom-left { content: "Career Connect"; color: #45566a; font-size: 8pt; }
+            @bottom-right { content: "Trang " counter(page) " / " counter(pages); color: #45566a; font-size: 8pt; }
+        }
+        body { font-family: "Noto Sans", sans-serif; font-size: 9.5pt; line-height: 1.4; color: #172638; }
+        h1, h2, h3, p { margin: 0; word-wrap: break-word; }
+        .intro { border-bottom: 2pt solid #164c78; padding-bottom: 8pt; margin-bottom: 12pt; }
+        .intro h1 { font-size: 22pt; color: #123858; }
+        .intro p { margin-top: 3pt; }
+        h2 { font-size: 12pt; color: #164c78; border-bottom: 0.5pt solid #c5d7e5; margin: 10pt 0 4pt;
+             page-break-after: avoid; }
+        h3 { font-size: 10pt; }
+        .item { margin-bottom: 4pt; page-break-inside: avoid; }
+        .muted { color: #45566a; }
+        .description { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<div class="intro">
+    <h1 th:text="${text.format(profile.fullName())}"></h1>
+    <p th:if="${profile.desiredPosition()}" th:text="${text.format(profile.desiredPosition())}"></p>
+    <p th:if="${profile.desiredWorkLocation()}" class="muted"
+       th:text="|Nơi làm việc mong muốn · ${text.format(profile.desiredWorkLocation())}|"></p>
+    <p th:if="${email}" th:text="|Email · ${text.format(email)}|"></p>
+    <p th:if="${phone}" th:text="|Số điện thoại · ${text.format(phone)}|"></p>
+</div>
+<div th:if="${profile.summary()}">
+    <h2>Giới thiệu</h2>
+    <p class="description" th:text="${text.format(profile.summary())}"></p>
+</div>
+<div th:unless="${profile.skillGroups().isEmpty()}">
+    <h2>Kỹ năng</h2>
+    <p class="item" th:each="group : ${profile.skillGroups()}">
+        <strong th:text="|${group.key.label} · |"></strong>
+        <span th:each="skill, loop : ${group.value}"
+              th:text="|${text.format(skill.name())} (${skill.level()}/5)${loop.last ? '' : ', '}|"></span>
+    </p>
+</div>
+<div th:unless="${profile.educations().isEmpty()}">
+    <h2>Học vấn</h2>
+    <div class="item" th:each="education : ${profile.educations()}">
+        <h3 th:text="${text.format(education.school())}"></h3>
+        <p class="muted">
+            <span th:if="${education.degree()}" th:text="|${text.format(education.degree())} · |"></span>
+            <span th:text="${text.format(education.major())}"></span>
+            <span th:if="${education.startDate()}" th:text="| · ${#temporals.format(education.startDate(), 'MM/yyyy')}|"></span>
+        </p>
+    </div>
+</div>
+<div th:unless="${profile.projects().isEmpty()}">
+    <h2>Dự án</h2>
+    <div class="item" th:each="project : ${profile.projects()}">
+        <h3 th:text="${text.format(project.name())}"></h3>
+        <p class="muted">
+            <span th:text="${text.format(project.role())}"></span>
+            <span th:if="${project.techStack()}" th:text="| · ${text.format(project.techStack())}|"></span>
+        </p>
+        <p class="description" th:if="${project.description()}" th:text="${text.format(project.description())}"></p>
+    </div>
+</div>
+<div th:unless="${profile.certificates().isEmpty()}">
+    <h2>Chứng chỉ</h2>
+    <div class="item" th:each="certificate : ${profile.certificates()}">
+        <h3 th:text="${text.format(certificate.name())}"></h3>
+        <p class="muted">
+            <span th:text="${text.format(certificate.issuer())}"></span>
+            <span th:if="${certificate.issuedDate()}" th:text="| · ${#temporals.format(certificate.issuedDate(), 'MM/yyyy')}|"></span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

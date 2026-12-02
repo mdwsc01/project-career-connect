@@ -45,9 +45,17 @@ public class ProfilePreviewService {
         if (views.recordPartnerView(profileId, viewerEmail) != 1) {
             throw new ResourceNotFoundException("Hồ sơ", profileId);
         }
-        ProfilePreview preview = getPreview(profileId);
+        return requirePublic(getPreview(profileId));
+    }
+
+    @Transactional(readOnly = true)
+    public ProfilePreview getPublicPreview(long profileId) {
+        return requirePublic(getPreview(profileId));
+    }
+
+    private static ProfilePreview requirePublic(ProfilePreview preview) {
         if (!preview.isPublic() || ProfileStatus.from(preview.status()) != ProfileStatus.APPROVED) {
-            throw new ResourceNotFoundException("Hồ sơ", profileId);
+            throw new ResourceNotFoundException("Hồ sơ", preview.profileId());
         }
         return preview;
     }
