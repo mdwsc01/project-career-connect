@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.4.3
+    environment:
+      MYSQL_DATABASE: career_connect_db
+      MYSQL_USER: career_connect
+      MYSQL_PASSWORD: ${COMPOSE_DB_PASSWORD:-career-connect-local}
+      MYSQL_ROOT_PASSWORD: ${COMPOSE_DB_ROOT_PASSWORD:-career-connect-root-local}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/career_connect_db?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+      DB_USERNAME: career_connect
+      DB_PASSWORD: ${COMPOSE_DB_PASSWORD:-career-connect-local}
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  mysql-data:
+  uploads:
