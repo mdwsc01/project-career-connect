@@ -28,6 +28,16 @@ Mở [Career Connect trên máy cục bộ](http://localhost:8080). Với URL m�
 
 Để chạy test, trỏ `DB_URL` vào một schema MySQL kiểm thử rồi chạy `.\mvnw.cmd test` hoặc `./mvnw test`.
 
+### Kiểm thử luồng tuyển dụng với Testcontainers
+
+Khởi động Docker với Linux containers. Từ thư mục project, chạy:
+
+```powershell
+.\mvnw.cmd "-Dtest=RecruitmentFlowContainerTest" "-Dcareerconnect.testcontainers=true" test
+```
+
+Trên macOS/Linux, thay `.\mvnw.cmd` bằng `./mvnw`. Khi bật cờ, test khởi tạo MySQL 8.4 trong container, Flyway nạp schema và dữ liệu mẫu, rồi chạy luồng đăng ký → gửi duyệt → admin duyệt → đối tác tìm thấy. Lần đầu Docker cần tải image. Lệnh test mặc định giữ nguyên cách dùng MySQL cục bộ và bỏ qua ca Testcontainers. [Tài liệu Testcontainers MySQL](https://java.testcontainers.org/modules/databases/mysql/)
+
 ## Quy ước làm việc
 - Nhánh: `feature/<mã-task>-<tên-ngắn>`, ví dụ `feature/t4e795e-khoi-tao-du-an`
 - Commit: `<loại>: <MÃ-TASK> mô tả`, loại gồm feat, fix, docs, refactor, test, chore
