@@ -53,7 +53,24 @@ Trên macOS/Linux, thay `.\mvnw.cmd` bằng `./mvnw`. Khi bật cờ, test khở
 - Wireframe: [docs/wireframes.md](docs/wireframes.md)
 - Kiểm thử bảo mật: [docs/security.md](docs/security.md)
 
+## Chạy bằng Docker Compose
+
+Mở Docker Engine ở chế độ Linux containers. Trong thư mục project, chạy:
+
+```powershell
+docker compose up --build -d
+```
+
+Sau khi app khởi động, mở [Career Connect](http://localhost:8080). MySQL chạy trong mạng riêng của Compose và Flyway tự tạo bảng, nạp dữ liệu mẫu. Xem tiến trình bằng `docker compose logs -f app`. Nếu cổng 8080 đang được dùng, đặt `APP_PORT` trước khi chạy rồi mở app ở cổng mới.
+
+Chạy `docker compose down` để dừng app và MySQL. Các volume giữ database và tệp tải lên giữa các lần chạy. Cấu hình mặc định dành cho demo cục bộ. Có thể đặt `COMPOSE_DB_PASSWORD` và `COMPOSE_DB_ROOT_PASSWORD` trước lần khởi tạo database đầu tiên.
+
+## CI trên GitHub Actions
+
+Workflow **Build and test** chạy khi mở hoặc cập nhật PR và khi có commit lên `main`. Workflow dùng MySQL riêng cho suite thông thường, bật ca Testcontainers và chạy thử Compose bằng cách kiểm tra trang đăng nhập. Xem kết quả trong tab **Actions** hoặc **Checks** của PR.
+
 ## Tài khoản mẫu
+
 Dữ liệu mẫu được Flyway tự tạo khi chạy ứng dụng lần đầu trên database trống (file `V2__seed_data.sql`). Tất cả là dữ liệu giả.
 Mật khẩu chung cho mọi tài khoản: `Demo@1234`
 
