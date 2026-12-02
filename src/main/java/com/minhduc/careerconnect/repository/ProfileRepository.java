@@ -89,9 +89,12 @@ public class ProfileRepository {
     /**
      * Tên file ảnh đại diện theo id hồ sơ (để phục vụ ảnh).
      */
-    public Optional<String> findAvatarFile(long profileId) {
-        List<String> rows = jdbcTemplate.queryForList(
-                "SELECT avatar_url FROM profiles WHERE id = ? AND avatar_url IS NOT NULL", String.class, profileId);
+    public Optional<String> findVisibleAvatarFile(long profileId, String viewerEmail, boolean admin, boolean partner) {
+        List<String> rows = jdbcTemplate.queryForList("""
+                SELECT p.avatar_url FROM profiles p JOIN users u ON u.id = p.user_id
+                WHERE p.id = ? AND p.avatar_url IS NOT NULL
+                  AND (? OR u.email = ? OR (? AND p.status = 'APPROVED' AND p.is_public = TRUE))
+                """, String.class, profileId, admin, viewerEmail, partner);
         return rows.stream().findFirst();
     }
 

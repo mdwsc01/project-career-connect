@@ -134,8 +134,9 @@ public class FileStorageService {
      * Ghép đường dẫn và chặn kiểu "../../" thoát ra ngoài thư mục upload.
      */
     private Path resolve(String subDir, String storedName) {
-        Path path = root.resolve(subDir).resolve(storedName).normalize();
-        if (!path.startsWith(root)) {
+        Path directory = root.resolve(subDir).normalize();
+        Path path = directory.resolve(storedName).normalize();
+        if (!directory.startsWith(root) || !directory.equals(path.getParent())) {
             throw new InvalidFileException("Đường dẫn file không hợp lệ");
         }
         return path;
@@ -158,8 +159,11 @@ public class FileStorageService {
             return false;
         }
         return switch (ext) {
-            case "pdf" -> read >= 4 && head[0] == '%' && head[1] == 'P' && head[2] == 'D' && head[3] == 'F';
-            case "png" -> read >= 8 && (head[0] & 0xFF) == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G';
+            case "pdf" -> read >= 5 && head[0] == '%' && head[1] == 'P' && head[2] == 'D'
+                    && head[3] == 'F' && head[4] == '-';
+            case "png" -> read == head.length && (head[0] & 0xFF) == 0x89 && head[1] == 'P'
+                    && head[2] == 'N' && head[3] == 'G' && head[4] == 13 && head[5] == 10
+                    && head[6] == 26 && head[7] == 10;
             case "jpg", "jpeg" -> read >= 3 && (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8
                     && (head[2] & 0xFF) == 0xFF;
             default -> false;

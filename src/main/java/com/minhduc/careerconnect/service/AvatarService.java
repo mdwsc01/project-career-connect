@@ -3,6 +3,7 @@ package com.minhduc.careerconnect.service;
 import java.util.Set;
 
 import org.springframework.core.io.Resource;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -68,15 +69,12 @@ public class AvatarService {
         }
     }
 
-    public Resource load(long profileId) {
-        String file = profileRepository.findAvatarFile(profileId)
+    public Resource load(long profileId, Authentication viewer) {
+        boolean admin = viewer.getAuthorities().stream().anyMatch(role -> "ROLE_ADMIN".equals(role.getAuthority()));
+        boolean partner = viewer.getAuthorities().stream().anyMatch(role -> "ROLE_PARTNER".equals(role.getAuthority()));
+        String file = profileRepository.findVisibleAvatarFile(profileId, viewer.getName(), admin, partner)
                 .orElseThrow(() -> new ResourceNotFoundException("Hồ sơ này chưa có ảnh đại diện"));
         return fileStorageService.load(SUB_DIR, file);
-    }
-
-    public String contentTypeOf(long profileId) {
-        String file = profileRepository.findAvatarFile(profileId).orElse("");
-        return file.endsWith(".png") ? "image/png" : "image/jpeg";
     }
 
     /**

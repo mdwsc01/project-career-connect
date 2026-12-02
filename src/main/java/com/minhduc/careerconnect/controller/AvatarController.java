@@ -5,7 +5,9 @@ import java.security.Principal;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -62,13 +64,13 @@ public class AvatarController {
     }
 
     /**
-     * Phục vụ ảnh đại diện cho người đã đăng nhập (sau này đối tác xem hồ sơ cũng cần ảnh).
+     * Chủ hồ sơ và admin xem được ảnh. Đối tác chỉ xem ảnh của hồ sơ công khai.
      */
     @GetMapping("/files/avatars/{profileId}")
-    public ResponseEntity<Resource> avatar(@PathVariable long profileId) {
-        Resource resource = avatarService.load(profileId);
+    public ResponseEntity<Resource> avatar(@PathVariable long profileId, Authentication viewer) {
+        Resource resource = avatarService.load(profileId, viewer);
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(avatarService.contentTypeOf(profileId)))
+                .contentType(MediaTypeFactory.getMediaType(resource).orElse(MediaType.APPLICATION_OCTET_STREAM))
                 .cacheControl(CacheControl.noCache().cachePrivate())
                 .body(resource);
     }
