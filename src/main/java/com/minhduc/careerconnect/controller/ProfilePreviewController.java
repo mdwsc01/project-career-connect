@@ -1,6 +1,7 @@
 package com.minhduc.careerconnect.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.minhduc.careerconnect.dto.ProfilePreview;
 import com.minhduc.careerconnect.dto.SkillLevel;
+import com.minhduc.careerconnect.repository.ShortlistRepository;
 import com.minhduc.careerconnect.service.AvatarService;
 import com.minhduc.careerconnect.service.ProfilePreviewService;
 
@@ -19,9 +21,11 @@ import com.minhduc.careerconnect.service.ProfilePreviewService;
 public class ProfilePreviewController {
 
     private final ProfilePreviewService previewService;
+    private final ShortlistRepository shortlist;
 
-    public ProfilePreviewController(ProfilePreviewService previewService) {
+    public ProfilePreviewController(ProfilePreviewService previewService, ShortlistRepository shortlist) {
         this.previewService = previewService;
+        this.shortlist = shortlist;
     }
 
     @GetMapping("/me/profile/preview")
@@ -31,7 +35,10 @@ public class ProfilePreviewController {
 
     @GetMapping("/partner/candidates/{id}")
     public String candidate(@PathVariable long id, Principal principal, Model model) {
-        return render(previewService.getPartnerPreview(id, principal.getName()), false, model);
+        ProfilePreview preview = previewService.getPartnerPreview(id, principal.getName());
+        model.addAttribute("shortlisted", shortlist.savedIds(principal.getName(), List.of(id)).contains(id));
+        model.addAttribute("returnTo", "/partner/candidates/" + id);
+        return render(preview, false, model);
     }
 
     private String render(ProfilePreview preview, boolean isPreview, Model model) {

@@ -34,6 +34,7 @@ import com.minhduc.careerconnect.dto.CandidateSearch.SkillRequirement;
 import com.minhduc.careerconnect.dto.CandidateSearch.Sort;
 import com.minhduc.careerconnect.dto.SkillCategory;
 import com.minhduc.careerconnect.repository.CandidateSearchRepository;
+import com.minhduc.careerconnect.repository.ShortlistRepository;
 import com.minhduc.careerconnect.repository.SkillRepository;
 import com.minhduc.careerconnect.repository.SkillRepository.Skill;
 
@@ -55,6 +56,9 @@ class PartnerCandidateControllerTest {
 
     @MockitoBean
     private CandidateSearchRepository candidates;
+
+    @MockitoBean
+    private ShortlistRepository shortlist;
 
     @MockitoBean
     private SkillRepository skills;

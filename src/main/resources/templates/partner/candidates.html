@@ -79,6 +79,7 @@
                         <th scope="col">Nơi làm việc mong muốn</th>
                         <th scope="col">Mức hoàn thiện</th>
                         <th scope="col">Cập nhật</th>
+                        <th scope="col">Shortlist</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -91,6 +92,9 @@
                         <td th:text="${candidate.workLocation() ?: 'Chưa cập nhật'}"></td>
                         <td th:text="|${candidate.completeness()}%|"></td>
                         <td th:text="${#temporals.format(candidate.updatedAt(), 'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <th:block th:replace="~{fragments/shortlist :: actions(${candidate.id()}, ${shortlistedIds.contains(candidate.id())}, ${returnTo})}"></th:block>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
