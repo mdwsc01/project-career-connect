@@ -25,10 +25,17 @@
                     <td th:text="${request.fullName()}"></td>
                     <td th:text="${request.position()}"></td>
                     <td th:text="${request.mode().label}"></td>
-                    <td th:text="${#temporals.format(request.proposedTime(), 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                        <span th:text="${#temporals.format(request.proposedTime(), 'dd/MM/yyyy HH:mm')}"></span>
+                        <div th:if="${request.status() == 'ACCEPTED'}" class="small text-success">Lịch đã chốt</div>
+                    </td>
                     <td class="text-prewrap text-break" th:text="${request.note() ?: '—'}"></td>
-                    <td><span class="badge" th:classappend="${request.status() == 'PENDING'} ? 'text-bg-warning' : 'text-bg-secondary'"
-                              th:text="${request.statusLabel()}"></span></td>
+                    <td>
+                        <span class="badge" th:classappend="${request.status() == 'PENDING'} ? 'text-bg-warning' : 'text-bg-secondary'"
+                              th:text="${request.statusLabel()}"></span>
+                        <div class="small text-prewrap text-break" th:if="${request.declineReason()}"
+                             th:text="${request.declineReason()}"></div>
+                    </td>
                 </tr>
                 </tbody>
             </table>

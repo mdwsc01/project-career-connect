@@ -35,7 +35,7 @@ public class InterviewRequestService {
                 || form.proposedTime().getYear() > 9999) {
             throw new BusinessException("Thời gian đề xuất phải sau thời điểm hiện tại và nằm trong phạm vi hợp lệ.");
         }
-        if (requests.hasPending(sender.companyId(), profileId)) {
+        if (requests.hasOpenRequest(sender.companyId(), profileId)) {
             throw new BusinessException("Công ty đã có yêu cầu đang xử lý cho ứng viên này.");
         }
         requests.insert(sender, profileId, form);

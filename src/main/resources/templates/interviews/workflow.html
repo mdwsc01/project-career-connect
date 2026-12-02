@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
+<head><title>Yêu cầu phỏng vấn - Career Connect</title></head>
+<body>
+<section>
+    <h1 class="h3 fw-bold mb-3" sec:authorize="hasRole('ADMIN')">Xử lý yêu cầu phỏng vấn</h1>
+    <h1 class="h3 fw-bold mb-3" sec:authorize="hasRole('STUDENT')">Lời mời phỏng vấn</h1>
+    <p class="card card-body text-muted" th:if="${requests.isEmpty()}">Chưa có yêu cầu phỏng vấn.</p>
+    <div class="card shadow-sm mb-3" th:each="request : ${requests}">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h2 class="h5 mb-0" th:text="${request.position()}"></h2>
+                <span class="badge text-bg-secondary" th:text="${request.statusLabel()}"></span>
+            </div>
+            <div th:text="${request.companyName()}"></div>
+            <div sec:authorize="hasRole('ADMIN')" th:text="|Ứng viên ${request.fullName()}|"></div>
+            <div class="text-muted mb-2"
+                 th:text="|${request.status() == 'ACCEPTED' ? 'Lịch đã chốt' : 'Thời gian đề xuất'} · ${#temporals.format(request.proposedTime(), 'dd/MM/yyyy HH:mm')} (UTC+7) · ${request.mode().label}|"></div>
+            <p class="text-prewrap text-break mb-2" th:if="${request.note()}" th:text="${request.note()}"></p>
+            <p class="text-prewrap text-break mb-2" th:if="${request.declineReason()}">
+                <strong>Lý do từ chối</strong>
+                <span th:text="${request.declineReason()}"></span>
+            </p>
+            <div sec:authorize="hasRole('ADMIN')" class="d-flex flex-wrap gap-2">
+                <form th:if="${request.status() == 'PENDING'}" method="post"
+                      th:action="@{/admin/interviews/{id}/forward(id=${request.id()})}">
+                    <button class="btn btn-sm btn-primary" type="submit">Chuyển cho sinh viên</button>
+                </form>
+                <form th:if="${request.canCancel()}" method="post"
+                      th:action="@{/admin/interviews/{id}/cancel(id=${request.id()})}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Hủy yêu cầu</button>
+                </form>
+            </div>
+            <div sec:authorize="hasRole('STUDENT')" th:if="${request.status() == 'FORWARDED'}">
+                <form method="post" th:action="@{/me/interviews/{id}/accept(id=${request.id()})}" class="mb-3">
+                    <button class="btn btn-sm btn-success" type="submit">Chấp nhận lịch phỏng vấn</button>
+                </form>
+                <form method="post" th:action="@{/me/interviews/{id}/decline(id=${request.id()})}">
+                    <label class="form-label" th:for="|decline-${request.id()}|">Lý do từ chối</label>
+                    <textarea class="form-control mb-2" name="reason" th:id="|decline-${request.id()}|"
+                              th:maxlength="${maxReasonLength}" rows="2" required></textarea>
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Từ chối lời mời</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
