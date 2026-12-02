@@ -34,6 +34,7 @@
                     </th:block>
 
                     <th:block sec:authorize="hasRole('ADMIN')">
+                        <li class="nav-item"><a class="nav-link" th:href="@{/admin/interviews}">Xử lý phỏng vấn</a></li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/admin/reviews}">Hàng chờ duyệt</a></li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/admin/users}">Quản trị tài khoản</a></li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/admin/skills}">Danh mục kỹ năng</a></li>

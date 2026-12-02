@@ -8,6 +8,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -79,7 +80,7 @@ class PartnerInterviewIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Backend Developer")))
                 .andExpect(content().string(containsString("Interview note")))
-                .andExpect(content().string(containsString("Đang xử lý")));
+                .andExpect(content().string(containsString("Đã gửi")));
         mvc.perform(get("/partner/interviews").with(user(colleague).roles("PARTNER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Interview note"))));
@@ -121,6 +122,87 @@ class PartnerInterviewIntegrationTest {
 
     private long requestCount() {
         return jdbc.queryForObject("SELECT COUNT(*) FROM interview_requests WHERE profile_id = ?", Long.class, profileId);
+    }
+
+    @Test
+    void adminForwardsOnlyOnceAndOwnerAcceptsTheProposedTime() throws Exception {
+        LocalDateTime proposed = now().plusDays(1);
+        mvc.perform(submit(partner, proposed)).andExpect(redirectedUrl("/partner/interviews"));
+        long id = requestId();
+        var admin = user("admin@example.com").roles("ADMIN");
+        var owner = user(student).roles("STUDENT");
+        String strangerEmail = marker + "-stranger@example.com";
+        jdbc.update("""
+                INSERT INTO users (email, password_hash, full_name, role)
+                VALUES (?, 'test', 'Another candidate', 'STUDENT')
+                """, strangerEmail);
+        var stranger = user(strangerEmail).roles("STUDENT");
+
+        mvc.perform(get("/admin/interviews").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/admin/interviews/" + id + "/forward")));
+        mvc.perform(get("/me/interviews").with(owner))
+                .andExpect(content().string(not(containsString("Backend Developer"))));
+        mvc.perform(post("/me/interviews/{id}/accept", id).with(owner).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        mvc.perform(post("/admin/interviews/{id}/forward", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/admin/interviews/{id}/forward", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        mvc.perform(get("/me/interviews").with(stranger))
+                .andExpect(content().string(not(containsString("Backend Developer"))));
+        mvc.perform(post("/me/interviews/{id}/accept", id).with(stranger).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        mvc.perform(submit(colleague, now().plusDays(2)))
+                .andExpect(model().attributeExists("errorMessage"));
+        mvc.perform(get("/me/interviews").with(owner))
+                .andExpect(content().string(containsString("/me/interviews/" + id + "/accept")));
+        mvc.perform(post("/me/interviews/{id}/accept", id).with(owner).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+        assertEquals("ACCEPTED", requestStatus(id));
+        assertEquals(proposed, jdbc.queryForObject("SELECT proposed_time FROM interview_requests WHERE id = ?",
+                (rs, row) -> rs.getObject(1, LocalDateTime.class), id));
+        mvc.perform(get("/partner/interviews").with(user(partner).roles("PARTNER")))
+                .andExpect(content().string(containsString("Lịch đã chốt")));
+
+        mvc.perform(post("/admin/interviews/{id}/cancel", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+        assertEquals("CANCELLED", requestStatus(id));
+        mvc.perform(get("/me/interviews").with(owner))
+                .andExpect(content().string(containsString("Đã hủy")));
+    }
+
+    @Test
+    void declineRequiresReasonAndCannotBeOverwritten() throws Exception {
+        mvc.perform(submit(partner, now().plusDays(1))).andExpect(redirectedUrl("/partner/interviews"));
+        long id = requestId();
+        var admin = user("admin@example.com").roles("ADMIN");
+        var owner = user(student).roles("STUDENT");
+        mvc.perform(post("/admin/interviews/{id}/forward", id)
+                        .with(user(partner).roles("PARTNER")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/interviews/{id}/forward", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/me/interviews/{id}/decline", id).with(owner).with(csrf()).param("reason", "   "))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertEquals("FORWARDED", requestStatus(id));
+        mvc.perform(post("/me/interviews/{id}/decline", id).with(owner).with(csrf())
+                        .param("reason", "Schedule conflict"))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/me/interviews/{id}/accept", id).with(owner).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertEquals("DECLINED", requestStatus(id));
+        mvc.perform(get("/partner/interviews").with(user(partner).roles("PARTNER")))
+                .andExpect(content().string(containsString("Schedule conflict")));
+    }
+
+    private long requestId() {
+        return jdbc.queryForObject("SELECT id FROM interview_requests WHERE profile_id = ?", Long.class, profileId);
+    }
+
+    private String requestStatus(long id) {
+        return jdbc.queryForObject("SELECT status FROM interview_requests WHERE id = ?", String.class, id);
     }
 
     private static LocalDateTime now() {
