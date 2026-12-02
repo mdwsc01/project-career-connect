@@ -21,7 +21,7 @@
                     <th scope="col">Trạng thái</th>
                 </tr></thead>
                 <tbody>
-                <tr th:each="request : ${requests}">
+                <tr th:each="request : ${requests}" th:id="|interview-${request.id()}|">
                     <td th:text="${request.fullName()}"></td>
                     <td th:text="${request.position()}"></td>
                     <td th:text="${request.mode().label}"></td>

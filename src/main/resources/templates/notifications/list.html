@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
+<head><title>Thông báo - Career Connect</title></head>
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Thông báo</h1>
+        <form th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+              method="post" th:action="@{/notifications/read-all}">
+            <button type="submit" class="btn btn-outline-primary">Đánh dấu tất cả đã đọc</button>
+        </form>
+    </div>
+    <p th:if="${notices.isEmpty()}" class="card card-body text-muted">Bạn chưa có thông báo.</p>
+    <ul th:unless="${notices.isEmpty()}" class="list-group shadow-sm">
+        <li th:each="notice : ${notices.content}" class="list-group-item p-0">
+            <form method="post" th:action="@{/notifications/{id}/read(id=${notice.id()})}">
+                <button type="submit" class="btn w-100 text-start rounded-0 p-3"
+                        th:classappend="${!notice.read()} ? 'bg-primary-subtle'">
+                    <span class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <strong th:text="${notice.title()}"></strong>
+                        <span th:unless="${notice.read()}" class="badge text-bg-primary">Chưa đọc</span>
+                    </span>
+                    <span class="d-block text-break" th:if="${notice.content()}" th:text="${notice.content()}"></span>
+                    <time class="small text-muted" th:datetime="${notice.createdAt()}"
+                          th:text="${#temporals.format(notice.createdAt(), 'dd/MM/yyyy HH:mm')}"></time>
+                </button>
+            </form>
+        </li>
+    </ul>
+    <nav th:if="${notices.totalPages > 1}" class="d-flex justify-content-center align-items-center gap-3 mt-3"
+         aria-label="Phân trang thông báo">
+        <a th:if="${notices.hasPrevious()}" class="btn btn-sm btn-outline-secondary"
+           th:href="@{/notifications(page=${notices.number})}">Trang trước</a>
+        <span th:text="|Trang ${notices.number + 1}/${notices.totalPages}|"></span>
+        <a th:if="${notices.hasNext()}" class="btn btn-sm btn-outline-secondary"
+           th:href="@{/notifications(page=${notices.number + 2})}">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>

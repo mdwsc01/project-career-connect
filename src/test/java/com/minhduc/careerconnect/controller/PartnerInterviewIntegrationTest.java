@@ -127,7 +127,11 @@ class PartnerInterviewIntegrationTest {
     @Test
     void adminForwardsOnlyOnceAndOwnerAcceptsTheProposedTime() throws Exception {
         LocalDateTime proposed = now().plusDays(1);
+        String seededAdmin = "admin@careerconnect.example.com";
+        long initialAdminNotices = noticeCount(seededAdmin, "INTERVIEW_CREATED");
         mvc.perform(submit(partner, proposed)).andExpect(redirectedUrl("/partner/interviews"));
+        assertEquals(initialAdminNotices + 1, noticeCount(seededAdmin, "INTERVIEW_CREATED"));
+        assertEquals(0, noticeCount(student, "INTERVIEW_FORWARDED"));
         long id = requestId();
         var admin = user("admin@example.com").roles("ADMIN");
         var owner = user(student).roles("STUDENT");
@@ -150,6 +154,7 @@ class PartnerInterviewIntegrationTest {
                 .andExpect(flash().attributeExists("successMessage"));
         mvc.perform(post("/admin/interviews/{id}/forward", id).with(admin).with(csrf()))
                 .andExpect(flash().attributeExists("errorMessage"));
+        assertEquals(1, noticeCount(student, "INTERVIEW_FORWARDED"));
         mvc.perform(get("/me/interviews").with(stranger))
                 .andExpect(content().string(not(containsString("Backend Developer"))));
         mvc.perform(post("/me/interviews/{id}/accept", id).with(stranger).with(csrf()))
@@ -161,6 +166,15 @@ class PartnerInterviewIntegrationTest {
         mvc.perform(post("/me/interviews/{id}/accept", id).with(owner).with(csrf()))
                 .andExpect(flash().attributeExists("successMessage"));
         assertEquals("ACCEPTED", requestStatus(id));
+        assertEquals(1, noticeCount(partner, "INTERVIEW_ANSWERED"));
+        assertEquals(0, noticeCount(colleague, "INTERVIEW_ANSWERED"));
+        long replyNoticeId = jdbc.queryForObject("""
+                SELECT n.id FROM notifications n JOIN users u ON u.id = n.user_id
+                WHERE u.email = ? AND n.type = 'INTERVIEW_ANSWERED'
+                """, Long.class, partner);
+        mvc.perform(post("/notifications/{id}/read", replyNoticeId)
+                        .with(user(partner).roles("PARTNER")).with(csrf()))
+                .andExpect(redirectedUrl("/partner/interviews#interview-" + id));
         assertEquals(proposed, jdbc.queryForObject("SELECT proposed_time FROM interview_requests WHERE id = ?",
                 (rs, row) -> rs.getObject(1, LocalDateTime.class), id));
         mvc.perform(get("/partner/interviews").with(user(partner).roles("PARTNER")))
@@ -199,6 +213,13 @@ class PartnerInterviewIntegrationTest {
 
     private long requestId() {
         return jdbc.queryForObject("SELECT id FROM interview_requests WHERE profile_id = ?", Long.class, profileId);
+    }
+
+    private long noticeCount(String email, String type) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM notifications n JOIN users u ON u.id = n.user_id
+                WHERE u.email = ? AND n.type = ?
+                """, Long.class, email, type);
     }
 
     private String requestStatus(long id) {

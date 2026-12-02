@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minhduc.careerconnect.repository.InterviewRequestRepository;
+import com.minhduc.careerconnect.service.InterviewRequestService;
 
 @Controller
 public class InterviewWorkflowController {
@@ -19,9 +20,11 @@ public class InterviewWorkflowController {
     private static final String STUDENT = "/me/interviews";
     private static final int MAX_REASON_LENGTH = 500;
     private final InterviewRequestRepository requests;
+    private final InterviewRequestService service;
 
-    public InterviewWorkflowController(InterviewRequestRepository requests) {
+    public InterviewWorkflowController(InterviewRequestRepository requests, InterviewRequestService service) {
         this.requests = requests;
+        this.service = service;
     }
 
     @GetMapping(ADMIN)
@@ -39,7 +42,7 @@ public class InterviewWorkflowController {
 
     @PostMapping(ADMIN + "/{id}/forward")
     public String forward(@PathVariable long id, RedirectAttributes redirect) {
-        feedback(redirect, requests.forward(id), "Đã chuyển yêu cầu cho sinh viên.");
+        feedback(redirect, service.forward(id), "Đã chuyển yêu cầu cho sinh viên.");
         return "redirect:" + ADMIN;
     }
 
@@ -51,7 +54,7 @@ public class InterviewWorkflowController {
 
     @PostMapping(STUDENT + "/{id}/accept")
     public String accept(@PathVariable long id, Principal principal, RedirectAttributes redirect) {
-        feedback(redirect, requests.respond(id, principal.getName(), null), "Đã chấp nhận và chốt lịch phỏng vấn.");
+        feedback(redirect, service.respond(id, principal.getName(), null), "Đã chấp nhận và chốt lịch phỏng vấn.");
         return "redirect:" + STUDENT;
     }
 
@@ -62,7 +65,7 @@ public class InterviewWorkflowController {
         if (message.isEmpty() || message.length() > MAX_REASON_LENGTH) {
             redirect.addFlashAttribute("errorMessage", "Nhập lý do từ chối từ 1 đến 500 ký tự.");
         } else {
-            feedback(redirect, requests.respond(id, principal.getName(), message), "Đã từ chối lời mời phỏng vấn.");
+            feedback(redirect, service.respond(id, principal.getName(), message), "Đã từ chối lời mời phỏng vấn.");
         }
         return "redirect:" + STUDENT;
     }

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
- * Đưa họ tên người đang đăng nhập vào mọi trang (dùng ở header của layout).
+ * Cung cấp họ tên và số thông báo chưa đọc cho header chung.
  */
 @ControllerAdvice
 public class GlobalModelAdvice {
@@ -24,17 +24,39 @@ public class GlobalModelAdvice {
 
     @ModelAttribute("currentUserFullName")
     public String currentUserFullName() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+        String email = currentEmail();
+        if (email == null) {
             return null;
         }
         try {
             List<String> names = jdbcTemplate.queryForList(
-                    "SELECT full_name FROM users WHERE email = ?", String.class, auth.getName());
-            return names.isEmpty() ? auth.getName() : names.get(0);
+                    "SELECT full_name FROM users WHERE email = ?", String.class, email);
+            return names.isEmpty() ? email : names.get(0);
         } catch (DataAccessException ex) {
             // Không để lỗi DB làm hỏng luôn trang lỗi; hiện email thay cho họ tên
-            return auth.getName();
+            return email;
         }
+    }
+
+    @ModelAttribute("unreadNotificationCount")
+    public Long unreadNotificationCount() {
+        String email = currentEmail();
+        if (email == null) {
+            return null;
+        }
+        try {
+            return jdbcTemplate.queryForObject("""
+                    SELECT COUNT(*) FROM notifications n JOIN users u ON u.id = n.user_id
+                    WHERE u.email = ? AND n.is_read = FALSE
+                    """, Long.class, email);
+        } catch (DataAccessException ex) {
+            return null;
+        }
+    }
+
+    private String currentEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken
+                ? null : auth.getName();
     }
 }
