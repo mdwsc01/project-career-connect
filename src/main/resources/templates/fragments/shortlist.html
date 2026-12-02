@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="actions(id, saved, returnTo)">
+    <form th:if="${saved}" method="post" th:action="@{/partner/shortlist/{id}/remove(id=${id})}">
+        <input type="hidden" name="returnTo" th:value="${returnTo}">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Bỏ lưu</button>
+    </form>
+    <details th:unless="${saved}">
+        <summary class="text-primary">Lưu vào shortlist</summary>
+        <form method="post" th:action="@{/partner/shortlist/{id}/add(id=${id})}" class="mt-2">
+            <input type="hidden" name="returnTo" th:value="${returnTo}">
+            <label class="form-label small" th:for="|shortlist-note-${id}|">Ghi chú riêng (tùy chọn)</label>
+            <textarea class="form-control form-control-sm mb-2" name="note" th:id="|shortlist-note-${id}|"
+                      maxlength="500" rows="2"></textarea>
+            <button type="submit" class="btn btn-sm btn-primary">Lưu ứng viên</button>
+        </form>
+    </details>
+</th:block>
+</body>
+</html>

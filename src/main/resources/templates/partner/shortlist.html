@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Shortlist - Career Connect</title>
+</head>
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Shortlist của tôi</h1>
+        <a th:href="@{/partner/candidates}" class="btn btn-outline-primary">Tìm ứng viên</a>
+    </div>
+    <p th:if="${entries.isEmpty()}" class="card card-body text-muted">Chưa lưu ứng viên nào.</p>
+    <ul th:unless="${entries.isEmpty()}" class="list-group shadow-sm">
+        <li th:each="entry : ${entries.content}" class="list-group-item p-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <a th:if="${entry.publicProfile()}" th:href="@{/partner/candidates/{id}(id=${entry.profileId()})}"
+                       class="fw-semibold" th:text="${entry.fullName()}"></a>
+                    <span th:unless="${entry.publicProfile()}" class="fw-semibold">Hồ sơ hiện không công khai</span>
+                    <div class="small text-muted" th:text="|Đã lưu ${#temporals.format(entry.createdAt(), 'dd/MM/yyyy HH:mm')}|"></div>
+                </div>
+                <form method="post" th:action="@{/partner/shortlist/{id}/remove(id=${entry.profileId()})}">
+                    <input type="hidden" name="returnTo" th:value="${returnTo}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Bỏ lưu</button>
+                </form>
+            </div>
+            <form method="post" th:action="@{/partner/shortlist/{id}/note(id=${entry.profileId()})}" class="mt-2">
+                <input type="hidden" name="returnTo" th:value="${returnTo}">
+                <label class="form-label small" th:for="|note-${entry.profileId()}|">Ghi chú riêng</label>
+                <textarea class="form-control form-control-sm mb-2" name="note" th:id="|note-${entry.profileId()}|"
+                          maxlength="500" rows="2" th:text="${entry.note()}"></textarea>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Lưu ghi chú</button>
+            </form>
+        </li>
+    </ul>
+    <nav th:if="${entries.totalPages > 1}" aria-label="Phân trang shortlist"
+         class="d-flex align-items-center justify-content-center gap-3 mt-3">
+        <a th:if="${entries.hasPrevious()}" th:href="@{/partner/shortlist(page=${entries.number})}"
+           class="btn btn-sm btn-outline-secondary">Trang trước</a>
+        <span th:text="|Trang ${entries.number + 1}/${entries.totalPages}|"></span>
+        <a th:if="${entries.hasNext()}" th:href="@{/partner/shortlist(page=${entries.number + 2})}"
+           class="btn btn-sm btn-outline-secondary">Trang sau</a>
+    </nav>
+</section>
+</body>
+</html>
