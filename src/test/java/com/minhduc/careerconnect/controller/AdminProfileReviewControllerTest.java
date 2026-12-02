@@ -36,6 +36,7 @@ import com.minhduc.careerconnect.config.SecurityConfig;
 import com.minhduc.careerconnect.dto.ProfilePreview;
 import com.minhduc.careerconnect.dto.ProfileStatus;
 import com.minhduc.careerconnect.repository.ProfileRepository;
+import com.minhduc.careerconnect.repository.NotificationRepository;
 import com.minhduc.careerconnect.repository.ProfileReviewRepository;
 import com.minhduc.careerconnect.repository.ProfileReviewRepository.PendingProfile;
 import com.minhduc.careerconnect.repository.ProfileReviewRepository.Review;
@@ -47,6 +48,9 @@ import com.minhduc.careerconnect.service.ProfilePreviewService;
         AdminProfileReviewService.class})
 @WithMockUser(username = "admin@example.com", roles = "ADMIN")
 class AdminProfileReviewControllerTest {
+
+    @MockitoBean
+    private NotificationRepository notifications;
 
     @Autowired
     private MockMvc mvc;

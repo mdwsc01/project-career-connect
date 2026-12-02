@@ -49,6 +49,14 @@
 
                 <!-- Đã đăng nhập: tên người dùng, vai trò, đăng xuất -->
                 <div class="d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
+                    <a class="btn btn-outline-light btn-sm position-relative" th:href="@{/notifications}"
+                       title="Thông báo"
+                       th:aria-label="${unreadNotificationCount != null ? 'Thông báo, ' + unreadNotificationCount + ' chưa đọc' : 'Thông báo'}">
+                        <span aria-hidden="true">&#128276;</span>
+                        <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger"
+                              aria-hidden="true" th:text="${unreadNotificationCount}"></span>
+                    </a>
                     <span class="navbar-text text-white fw-semibold"
                           th:text="${currentUserFullName != null ? currentUserFullName : #authentication.name}">Tên người dùng</span>
                     <span class="badge text-bg-light" sec:authorize="hasRole('STUDENT')">Sinh viên</span>

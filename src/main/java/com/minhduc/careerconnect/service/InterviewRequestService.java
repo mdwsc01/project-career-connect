@@ -12,15 +12,18 @@ import com.minhduc.careerconnect.exception.BusinessException;
 import com.minhduc.careerconnect.exception.ResourceNotFoundException;
 import com.minhduc.careerconnect.repository.InterviewRequestRepository;
 import com.minhduc.careerconnect.repository.InterviewRequestRepository.Sender;
+import com.minhduc.careerconnect.repository.NotificationRepository;
 
 @Service
 public class InterviewRequestService {
 
     private static final ZoneId INTERVIEW_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final InterviewRequestRepository requests;
+    private final NotificationRepository notifications;
 
-    public InterviewRequestService(InterviewRequestRepository requests) {
+    public InterviewRequestService(InterviewRequestRepository requests, NotificationRepository notifications) {
         this.requests = requests;
+        this.notifications = notifications;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -39,5 +42,24 @@ public class InterviewRequestService {
             throw new BusinessException("Công ty đã có yêu cầu đang xử lý cho ứng viên này.");
         }
         requests.insert(sender, profileId, form);
+        notifications.interviewCreated();
+    }
+
+    @Transactional
+    public boolean forward(long id) {
+        if (!requests.forward(id)) {
+            return false;
+        }
+        notifications.interviewForwarded(id);
+        return true;
+    }
+
+    @Transactional
+    public boolean respond(long id, String email, String declineReason) {
+        if (!requests.respond(id, email, declineReason)) {
+            return false;
+        }
+        notifications.interviewAnswered(id, declineReason == null);
+        return true;
     }
 }

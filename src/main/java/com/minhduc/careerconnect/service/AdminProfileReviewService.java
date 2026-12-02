@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.minhduc.careerconnect.dto.ProfileStatus;
 import com.minhduc.careerconnect.exception.BusinessException;
 import com.minhduc.careerconnect.repository.ProfileRepository;
+import com.minhduc.careerconnect.repository.NotificationRepository;
 import com.minhduc.careerconnect.repository.ProfileReviewRepository;
 
 @Service
@@ -15,10 +16,13 @@ public class AdminProfileReviewService {
 
     private final ProfileRepository profiles;
     private final ProfileReviewRepository reviews;
+    private final NotificationRepository notifications;
 
-    public AdminProfileReviewService(ProfileRepository profiles, ProfileReviewRepository reviews) {
+    public AdminProfileReviewService(ProfileRepository profiles, ProfileReviewRepository reviews,
+                                     NotificationRepository notifications) {
         this.profiles = profiles;
         this.reviews = reviews;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -45,5 +49,6 @@ public class AdminProfileReviewService {
         if (reviews.addReview(profileId, reviewerEmail, result, comment) != 1) {
             throw new BusinessException("Không tìm thấy tài khoản quản trị viên để ghi lịch sử duyệt.");
         }
+        notifications.profileReviewed(profileId, result == ProfileStatus.APPROVED);
     }
 }
