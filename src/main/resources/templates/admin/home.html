@@ -6,22 +6,31 @@
 </head>
 <body>
 <section>
-    <h1 class="h3 fw-bold mb-1">Trang chủ quản trị</h1>
-    <p class="text-muted mb-4">Duyệt hồ sơ và quản lý tài khoản người dùng.</p>
-    <div class="row g-3">
-        <div class="col-md-4"><a class="card h-100 text-decoration-none" th:href="@{/admin/reviews}">
-            <div class="card-body"><h2 class="h5">Hàng chờ duyệt</h2>
-                <p class="text-muted mb-0">Duyệt hồ sơ sinh viên đang chờ.</p></div>
-        </a></div>
-        <div class="col-md-4"><a class="card h-100 text-decoration-none" th:href="@{/admin/users}">
-            <div class="card-body"><h2 class="h5">Quản trị tài khoản</h2>
-                <p class="text-muted mb-0">Tìm, khoá và mở khoá tài khoản.</p></div>
-        </a></div>
-        <div class="col-md-4"><a class="card h-100 text-decoration-none" th:href="@{/admin/skills}">
-            <div class="card-body"><h2 class="h5">Danh mục kỹ năng</h2>
-                <p class="text-muted mb-0">Thêm, sửa, ẩn kỹ năng theo nhóm.</p></div>
-        </a></div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="h3 fw-bold mb-0">Thống kê quản trị</h1>
+        <nav class="d-flex flex-wrap gap-2" aria-label="Thao tác quản trị">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/reviews}">Hàng chờ duyệt</a>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/interviews}">Xử lý phỏng vấn</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/users}">Quản trị tài khoản</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/skills}">Danh mục kỹ năng</a>
+        </nav>
     </div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <article th:replace="~{admin/chart :: panel('Hồ sơ theo trạng thái', 'Số hồ sơ', 'bar', ${dashboard.profiles()})}"></article>
+        </div>
+        <div class="col-lg-6">
+            <article th:replace="~{admin/chart :: panel('Yêu cầu phỏng vấn theo trạng thái', 'Số yêu cầu', 'horizontal', ${dashboard.interviews()})}"></article>
+        </div>
+        <div class="col-lg-6">
+            <article th:replace="~{admin/chart :: panel('Top 10 kỹ năng phổ biến', 'Số hồ sơ sử dụng', 'horizontal', ${dashboard.skills()})}"></article>
+        </div>
+        <div class="col-lg-6">
+            <article th:replace="~{admin/chart :: panel('Sinh viên đăng ký trong 30 ngày gần nhất', 'Số tài khoản', 'line', ${dashboard.registrations()})}"></article>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+    <script th:src="@{/js/admin-dashboard.js}" defer></script>
 </section>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.minhduc.careerconnect.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
@@ -8,6 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +28,8 @@ import com.minhduc.careerconnect.config.LoginFailureHandler;
 import com.minhduc.careerconnect.config.PasswordConfig;
 import com.minhduc.careerconnect.config.RoleBasedSuccessHandler;
 import com.minhduc.careerconnect.config.SecurityConfig;
+import com.minhduc.careerconnect.repository.AdminDashboardRepository;
+import com.minhduc.careerconnect.repository.AdminDashboardRepository.Dashboard;
 
 /**
  * Test đăng nhập và phân quyền URL bằng MockMvc (task T4E796F).
@@ -46,6 +51,9 @@ class SecurityAndLoginControllerTest {
 
     @MockitoBean
     private JdbcTemplate jdbcTemplate; // dùng bởi GlobalModelAdvice và LoginFailureHandler
+
+    @MockitoBean
+    private AdminDashboardRepository dashboard;
 
     // ------------------------------------------------------------ trang đăng nhập
 
@@ -112,6 +120,7 @@ class SecurityAndLoginControllerTest {
     @Test
     @WithMockUser(username = "admin@example.com", roles = "ADMIN")
     void trangQuanTri_adminVao_moDuoc() throws Exception {
+        when(dashboard.load(any())).thenReturn(new Dashboard(List.of(), List.of(), List.of(), List.of()));
         mockMvc.perform(get("/admin"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/home"));
