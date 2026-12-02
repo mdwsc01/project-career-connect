@@ -42,12 +42,12 @@ public class PartnerShortlistController {
         if (validateNote(note, redirect)) {
             try {
                 if (shortlist.add(partner.getName(), id, note.strip()) == 1) {
-                    redirect.addFlashAttribute("successMessage", "Đã lưu ứng viên vào shortlist.");
+                    redirect.addFlashAttribute("successMessage", "Đã lưu ứng viên.");
                 } else {
                     redirect.addFlashAttribute("errorMessage", "Không thể lưu ứng viên. Kiểm tra trạng thái hồ sơ và liên kết công ty.");
                 }
             } catch (DuplicateKeyException exception) {
-                redirect.addFlashAttribute("infoMessage", "Ứng viên đã có trong shortlist.");
+                redirect.addFlashAttribute("infoMessage", "Ứng viên đã có trong danh sách đã lưu.");
             }
         }
         return redirectTo(returnTo, id);
@@ -60,7 +60,7 @@ public class PartnerShortlistController {
             if (shortlist.updateNote(partner.getName(), id, note.strip()) == 1) {
                 redirect.addFlashAttribute("successMessage", "Đã cập nhật ghi chú.");
             } else {
-                redirect.addFlashAttribute("errorMessage", "Ứng viên không có trong shortlist của công ty.");
+                redirect.addFlashAttribute("errorMessage", "Ứng viên không có trong danh sách đã lưu của công ty.");
             }
         }
         return redirectTo(returnTo, id);
@@ -70,9 +70,9 @@ public class PartnerShortlistController {
     public String remove(@PathVariable long id, @RequestParam(defaultValue = LIST) String returnTo,
                          Principal partner, RedirectAttributes redirect) {
         if (shortlist.remove(partner.getName(), id) == 1) {
-            redirect.addFlashAttribute("successMessage", "Đã bỏ ứng viên khỏi shortlist.");
+            redirect.addFlashAttribute("successMessage", "Đã bỏ lưu ứng viên.");
         } else {
-            redirect.addFlashAttribute("infoMessage", "Ứng viên không có trong shortlist của công ty.");
+            redirect.addFlashAttribute("infoMessage", "Ứng viên không có trong danh sách đã lưu của công ty.");
         }
         return redirectTo(returnTo, id);
     }

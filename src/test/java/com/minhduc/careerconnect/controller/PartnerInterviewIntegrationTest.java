@@ -80,7 +80,8 @@ class PartnerInterviewIntegrationTest {
         mvc.perform(post(NEW_REQUEST, profileId).with(user(partner).roles("PARTNER")).with(csrf())
                         .param("position", "Backend Developer").param("mode", "UNSUPPORTED")
                         .param("proposedTime", now().plusDays(1).toString()))
-                .andExpect(model().attributeHasFieldErrors("form", "mode"));
+                .andExpect(model().attributeHasFieldErrors("form", "mode"))
+                .andExpect(content().string(containsString("Chọn hình thức phỏng vấn hợp lệ.")));
         assertEquals(0L, requestCount());
     }
 

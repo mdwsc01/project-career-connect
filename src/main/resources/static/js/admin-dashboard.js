@@ -31,9 +31,9 @@ if (typeof Chart !== 'undefined') {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
-                plugins: { legend: { display: false } },
+                plugins: {legend: {display: false}},
                 scales: {
-                    [countAxis]: { beginAtZero: true, ticks: { precision: 0 } }
+                    [countAxis]: {beginAtZero: true, ticks: {precision: 0}}
                 }
             }
         });

@@ -2,18 +2,18 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/main :: layout(~{::title}, ~{::section})}">
 <head>
-    <title>Shortlist - Career Connect</title>
+    <title>Ứng viên đã lưu - Career Connect</title>
 </head>
 <body>
 <section>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 fw-bold mb-0">Shortlist của tôi</h1>
+        <h1 class="h3 fw-bold mb-0">Ứng viên đã lưu</h1>
         <a th:href="@{/partner/candidates}" class="btn btn-outline-primary">Tìm ứng viên</a>
     </div>
     <p th:if="${entries.isEmpty()}" class="card card-body text-muted">Chưa lưu ứng viên nào.</p>
     <ul th:unless="${entries.isEmpty()}" class="list-group shadow-sm">
         <li th:each="entry : ${entries.content}" class="list-group-item p-3">
-            <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                 <div>
                     <a th:if="${entry.publicProfile()}" th:href="@{/partner/candidates/{id}(id=${entry.profileId()})}"
                        class="fw-semibold" th:text="${entry.fullName()}"></a>
@@ -34,7 +34,7 @@
             </form>
         </li>
     </ul>
-    <nav th:if="${entries.totalPages > 1}" aria-label="Phân trang shortlist"
+    <nav th:if="${entries.totalPages > 1}" aria-label="Phân trang ứng viên đã lưu"
          class="d-flex align-items-center justify-content-center gap-3 mt-3">
         <a th:if="${entries.hasPrevious()}" th:href="@{/partner/shortlist(page=${entries.number})}"
            class="btn btn-sm btn-outline-secondary">Trang trước</a>

@@ -4,7 +4,7 @@
 <body>
 
 <header th:fragment="header">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <nav class="navbar navbar-expand-xl navbar-dark bg-primary shadow-sm">
         <div class="container">
             <!-- Logo -->
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/}">
@@ -12,7 +12,7 @@
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                    aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Bật hoặc tắt điều hướng">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -28,7 +28,7 @@
                         <li class="nav-item"><a class="nav-link" th:href="@{/partner/company}">Thông tin công ty</a>
                         </li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/partner/candidates}">Tìm ứng viên</a></li>
-                        <li class="nav-item"><a class="nav-link" th:href="@{/partner/shortlist}">Shortlist</a></li>
+                        <li class="nav-item"><a class="nav-link" th:href="@{/partner/shortlist}">Ứng viên đã lưu</a></li>
                         <li class="nav-item"><a class="nav-link" th:href="@{/partner/interviews}">Yêu cầu phỏng vấn</a>
                         </li>
                     </th:block>
@@ -48,7 +48,7 @@
                 </div>
 
                 <!-- Đã đăng nhập: tên người dùng, vai trò, đăng xuất -->
-                <div class="d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
+                <div class="navbar-account d-flex flex-wrap align-items-center gap-2" sec:authorize="isAuthenticated()">
                     <a class="btn btn-outline-light btn-sm position-relative" th:href="@{/notifications}"
                        title="Thông báo"
                        th:aria-label="${unreadNotificationCount != null ? 'Thông báo, ' + unreadNotificationCount + ' chưa đọc' : 'Thông báo'}">
@@ -57,7 +57,7 @@
                               class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger"
                               aria-hidden="true" th:text="${unreadNotificationCount}"></span>
                     </a>
-                    <span class="navbar-text text-white fw-semibold"
+                    <span class="navbar-text text-white fw-semibold text-break"
                           th:text="${currentUserFullName != null ? currentUserFullName : #authentication.name}">Tên người dùng</span>
                     <span class="badge text-bg-light" sec:authorize="hasRole('STUDENT')">Sinh viên</span>
                     <span class="badge text-bg-light" sec:authorize="hasRole('PARTNER')">Đối tác</span>
