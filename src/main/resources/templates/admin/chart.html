@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article th:fragment="panel(title, unit, kind, metrics)" class="card shadow-sm h-100" data-dashboard-chart>
+    <div class="card-body">
+        <h2 class="h5" th:text="${title}"></h2>
+        <p class="text-muted mb-0" th:if="${metrics.isEmpty()}">Chưa có dữ liệu.</p>
+        <th:block th:unless="${metrics.isEmpty()}">
+            <div class="position-relative" style="height: 17rem" data-chart-container hidden>
+                <canvas role="img" th:aria-label="${title}" th:attr="data-kind=${kind},data-unit=${unit}"></canvas>
+            </div>
+            <details class="mt-2" open>
+                <summary class="text-primary">Xem số liệu</summary>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th scope="col">Mục</th><th scope="col" class="text-end" th:text="${unit}"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="metric : ${metrics}">
+                        <th scope="row" th:text="${metric.label()}"></th>
+                        <td class="text-end" th:text="${metric.count()}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </details>
+        </th:block>
+    </div>
+</article>
+</body>
+</html>
