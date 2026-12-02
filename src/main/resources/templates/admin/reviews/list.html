@@ -9,7 +9,7 @@
     <h1 class="h3 fw-bold mb-3">Hàng chờ duyệt hồ sơ</h1>
     <div class="card shadow-sm">
         <p class="card-body text-muted mb-0" th:if="${queue.isEmpty()}">Không có hồ sơ đang chờ duyệt.</p>
-        <div class="table-responsive" th:unless="${queue.isEmpty()}">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng hồ sơ chờ duyệt" th:unless="${queue.isEmpty()}">
             <table class="table align-middle mb-0">
                 <thead>
                 <tr>

@@ -74,11 +74,11 @@
                             </div>
                             <p class="mb-1 text-prewrap" th:if="${pr.description() != null}"
                                th:text="${pr.description()}">Mô tả</p>
-                            <div class="d-flex gap-3 small">
+                            <div class="d-flex flex-wrap gap-3 small">
                                 <a th:if="${pr.githubUrl() != null}" th:href="${pr.githubUrl()}" target="_blank"
                                    rel="noopener noreferrer">GitHub &#8599;</a>
                                 <a th:if="${pr.demoUrl() != null}" th:href="${pr.demoUrl()}" target="_blank"
-                                   rel="noopener noreferrer">Demo &#8599;</a>
+                                   rel="noopener noreferrer">Bản dùng thử &#8599;</a>
                             </div>
                         </div>
                     </div>

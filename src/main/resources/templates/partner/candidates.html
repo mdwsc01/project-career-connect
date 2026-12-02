@@ -70,7 +70,7 @@
         <h2 class="h5 mb-3" th:text="|${result.totalElements} ứng viên|"></h2>
         <div class="card shadow-sm">
             <p class="card-body text-muted mb-0" th:if="${result.isEmpty()}">Không tìm thấy ứng viên phù hợp.</p>
-            <div class="table-responsive" th:unless="${result.isEmpty()}">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng kết quả tìm ứng viên" th:unless="${result.isEmpty()}">
                 <table class="table align-middle mb-0">
                     <thead>
                     <tr>
@@ -79,7 +79,7 @@
                         <th scope="col">Nơi làm việc mong muốn</th>
                         <th scope="col">Mức hoàn thiện</th>
                         <th scope="col">Cập nhật</th>
-                        <th scope="col">Shortlist</th>
+                        <th scope="col">Lưu ứng viên</th>
                     </tr>
                     </thead>
                     <tbody>

@@ -35,7 +35,7 @@
         <div class="card-body">
             <h2 class="h5">Lịch sử duyệt</h2>
             <p class="text-muted mb-0" th:if="${history.isEmpty()}">Chưa có lượt duyệt nào.</p>
-            <div class="table-responsive" th:unless="${history.isEmpty()}">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng lịch sử duyệt" th:unless="${history.isEmpty()}">
                 <table class="table align-middle mb-0">
                     <thead>
                     <tr>

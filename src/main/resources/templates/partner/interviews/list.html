@@ -10,7 +10,7 @@
     </div>
     <div class="card shadow-sm">
         <p th:if="${requests.isEmpty()}" class="card-body text-muted mb-0">Bạn chưa gửi yêu cầu phỏng vấn nào.</p>
-        <div th:unless="${requests.isEmpty()}" class="table-responsive">
+        <div th:unless="${requests.isEmpty()}" class="table-responsive" tabindex="0" role="region" aria-label="Bảng yêu cầu phỏng vấn">
             <table class="table align-middle mb-0">
                 <thead><tr>
                     <th scope="col">Ứng viên</th>

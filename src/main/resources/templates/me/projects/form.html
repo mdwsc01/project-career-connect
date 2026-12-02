@@ -43,7 +43,7 @@
                             </div>
                             <div class="col-md-6">
                         <div class="mb-3">
-                            <label for="githubUrl" class="form-label">Link GitHub <span class="text-danger">*</span></label>
+                            <label for="githubUrl" class="form-label">Liên kết GitHub <span class="text-danger">*</span></label>
                             <input type="url" class="form-control" th:field="*{githubUrl}" th:classappend="${#fields.hasErrors('githubUrl')} ? 'is-invalid'" maxlength="500" placeholder="https://github.com/ten-ban/ten-du-an">
                             <div class="form-text" th:unless="${#fields.hasErrors('githubUrl')}"></div>
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('githubUrl')}" th:errors="*{githubUrl}">Lỗi</div>
@@ -51,7 +51,7 @@
                             </div>
                             <div class="col-md-6">
                         <div class="mb-3">
-                            <label for="demoUrl" class="form-label">Link demo</label>
+                            <label for="demoUrl" class="form-label">Liên kết bản dùng thử</label>
                             <input type="url" class="form-control" th:field="*{demoUrl}" th:classappend="${#fields.hasErrors('demoUrl')} ? 'is-invalid'" maxlength="500" placeholder="https://...">
                             <div class="form-text" th:unless="${#fields.hasErrors('demoUrl')}">Không bắt buộc</div>
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('demoUrl')}" th:errors="*{demoUrl}">Lỗi</div>
