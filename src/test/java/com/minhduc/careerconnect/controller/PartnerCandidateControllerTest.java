@@ -2,10 +2,14 @@ package com.minhduc.careerconnect.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDateTime;
@@ -17,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -42,6 +47,31 @@ import com.minhduc.careerconnect.repository.SkillRepository.Skill;
 @Import({SecurityConfig.class, PasswordConfig.class, RoleBasedSuccessHandler.class, LoginFailureHandler.class})
 @WithMockUser(roles = "PARTNER")
 class PartnerCandidateControllerTest {
+
+    @Test
+    void blankSkillRowIsIgnoredWithoutShiftingOtherThresholds() throws Exception {
+        CandidateSearch filter = new CandidateSearch("", "", List.of(new SkillRequirement(3, 4)), Sort.UPDATED);
+        when(candidates.search(filter, 1)).thenReturn(Page.empty());
+
+        mvc.perform(get(URL).param("skill", "", "3").param("level", "1", "4"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("filter", filter));
+        verify(candidates).search(filter, 1);
+    }
+
+    @Test
+    void mismatchedSkillAndLevelCountsSkipQuery() throws Exception {
+        mvc.perform(get(URL).param("skill", "2", "3").param("level", "4"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("filterError"));
+        verifyNoInteractions(candidates);
+    }
+
+    @Test
+    void anonymousUserIsRedirectedBeforeSearchRuns() throws Exception {
+        mvc.perform(get(URL).with(anonymous())).andExpect(redirectedUrl("/login"));
+        verifyNoInteractions(candidates);
+    }
 
     private static final String URL = "/partner/candidates";
 

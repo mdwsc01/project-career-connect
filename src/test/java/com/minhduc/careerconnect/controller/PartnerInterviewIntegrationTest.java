@@ -34,6 +34,56 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(isolation = Isolation.READ_COMMITTED)
 class PartnerInterviewIntegrationTest {
 
+    @Test
+    void cancellationBeforeForwardHidesInvitationAndDisallowsForward() throws Exception {
+        mvc.perform(submit(partner, now().plusDays(1))).andExpect(redirectedUrl("/partner/interviews"));
+        long id = requestId();
+        var admin = user("admin@example.com").roles("ADMIN");
+
+        mvc.perform(post("/admin/interviews/{id}/cancel", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/admin/interviews/{id}/forward", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        mvc.perform(get("/me/interviews").with(user(student).roles("STUDENT")))
+                .andExpect(content().string(not(containsString("Backend Developer"))));
+        assertEquals("CANCELLED", requestStatus(id));
+    }
+
+    @Test
+    void ownerCannotAcceptCancelledInvitation() throws Exception {
+        mvc.perform(submit(partner, now().plusDays(1))).andExpect(redirectedUrl("/partner/interviews"));
+        long id = requestId();
+        var admin = user("admin@example.com").roles("ADMIN");
+        mvc.perform(post("/admin/interviews/{id}/forward", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/admin/interviews/{id}/cancel", id).with(admin).with(csrf()))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        mvc.perform(post("/me/interviews/{id}/accept", id).with(user(student).roles("STUDENT")).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertEquals("CANCELLED", requestStatus(id));
+        assertEquals(0, noticeCount(partner, "INTERVIEW_ANSWERED"));
+    }
+
+    @Test
+    void studentCannotCancelAnInterview() throws Exception {
+        mvc.perform(submit(partner, now().plusDays(1))).andExpect(redirectedUrl("/partner/interviews"));
+        long id = requestId();
+
+        mvc.perform(post("/admin/interviews/{id}/cancel", id).with(user(student).roles("STUDENT")).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertEquals("PENDING", requestStatus(id));
+    }
+
+    @Test
+    void unknownInterviewModeIsRejectedBeforeSaving() throws Exception {
+        mvc.perform(post(NEW_REQUEST, profileId).with(user(partner).roles("PARTNER")).with(csrf())
+                        .param("position", "Backend Developer").param("mode", "UNSUPPORTED")
+                        .param("proposedTime", now().plusDays(1).toString()))
+                .andExpect(model().attributeHasFieldErrors("form", "mode"));
+        assertEquals(0L, requestCount());
+    }
+
     private static final String NEW_REQUEST = "/partner/interviews/new/{id}";
 
     @Autowired

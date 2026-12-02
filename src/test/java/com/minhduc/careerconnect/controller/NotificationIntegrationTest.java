@@ -29,6 +29,47 @@ import com.minhduc.careerconnect.service.AdminProfileReviewService;
 @Transactional
 class NotificationIntegrationTest {
 
+    @Test
+    void openingTheSameNotificationTwiceKeepsUnreadCountStable() throws Exception {
+        String email = createStudent();
+        insertNotice(email, "/me/profile");
+        insertNotice(email, "/me/profile");
+        long id = noticeId(email);
+        var owner = user(email).roles("STUDENT");
+
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/notifications/{id}/read", id).with(owner).with(csrf()))
+                    .andExpect(redirectedUrl("/me/profile"));
+            assertEquals(1, unread(email));
+        }
+    }
+
+    @Test
+    void notificationWithoutLinkReturnsToListAndMarksRead() throws Exception {
+        String email = createStudent();
+        insertNotice(email, null);
+
+        mvc.perform(post("/notifications/{id}/read", noticeId(email)).with(user(email).roles("STUDENT"))
+                        .with(csrf()))
+                .andExpect(redirectedUrl("/notifications"));
+        assertEquals(0, unread(email));
+    }
+
+    @Test
+    void secondPageKeepsUnreadCountAcrossPages() throws Exception {
+        String email = createStudent();
+        for (int i = 0; i < 21; i++) {
+            insertNotice(email, "/me/profile");
+        }
+        long newest = noticeId(email);
+
+        mvc.perform(get("/notifications").param("page", "2").with(user(email).roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("unreadNotificationCount", 21L))
+                .andExpect(content().string(containsString("Trang 2/2")))
+                .andExpect(content().string(not(containsString("/notifications/" + newest + "/read"))));
+    }
+
     @Autowired
     private MockMvc mvc;
 

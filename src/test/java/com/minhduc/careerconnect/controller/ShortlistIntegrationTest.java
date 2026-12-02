@@ -30,6 +30,48 @@ import com.minhduc.careerconnect.repository.ShortlistRepository;
 @Transactional
 class ShortlistIntegrationTest {
 
+    @Test
+    void noteAtMaximumLengthIsSavedFromForm() throws Exception {
+        long id = profile(1, "APPROVED", true);
+        String note = "a".repeat(500);
+
+        mvc.perform(post("/partner/shortlist/{id}/add", id).with(user(partner).roles("PARTNER")).with(csrf())
+                        .param("note", note))
+                .andExpect(flash().attributeExists("successMessage"));
+        assertEquals(note, shortlist.findPage(partner, 1).getContent().get(0).note());
+    }
+
+    @Test
+    void oversizedNoteDoesNotOverwriteSavedNote() throws Exception {
+        long id = profile(1, "APPROVED", true);
+        shortlist.add(partner, id, "Saved note");
+
+        mvc.perform(post("/partner/shortlist/{id}/note", id).with(user(partner).roles("PARTNER")).with(csrf())
+                        .param("note", "a".repeat(501)))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertEquals("Saved note", shortlist.findPage(partner, 1).getContent().get(0).note());
+    }
+
+    @Test
+    void studentCannotAddCandidateEvenWithCsrfToken() throws Exception {
+        long id = profile(1, "APPROVED", true);
+
+        mvc.perform(post("/partner/shortlist/{id}/add", id).with(user("student@example.com").roles("STUDENT"))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+        assertEquals(0L, jdbc.queryForObject("SELECT COUNT(*) FROM shortlists WHERE profile_id = ?", Long.class, id));
+    }
+
+    @Test
+    void removingCandidateWithoutCsrfDoesNotChangeShortlist() throws Exception {
+        long id = profile(1, "APPROVED", true);
+        shortlist.add(partner, id, "");
+
+        mvc.perform(post("/partner/shortlist/{id}/remove", id).with(user(partner).roles("PARTNER")))
+                .andExpect(status().isForbidden());
+        assertEquals(1, shortlist.findPage(partner, 1).getTotalElements());
+    }
+
     @Autowired
     private MockMvc mvc;
 
