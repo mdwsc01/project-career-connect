@@ -1,12 +1,32 @@
 # Career Connect
-Web hồ sơ năng lực và kết nối tuyển dụng (Spring Boot 4, Java 17, Thymeleaf, MySQL 8, Flyway).
 
-## Cách chạy
-1. Cài Java 17 và MySQL 8, bật MySQL (XAMPP: bấm Start ở dòng MySQL).
-2. Đặt biến môi trường theo file `.env.example` (DB_USERNAME, DB_PASSWORD). Nếu MySQL dùng `root` không mật khẩu thì bỏ qua bước này.
-3. Chạy `mvnw.cmd spring-boot:run` (Windows) hoặc `./mvnw spring-boot:run`.
-   Lần chạy đầu, Flyway tự tạo database `career_connect_db`, các bảng và dữ liệu mẫu.
-4. Mở http://localhost:8080
+Ứng dụng kết nối sinh viên với nhà tuyển dụng. Sinh viên hoàn thiện và gửi duyệt hồ sơ. Đối tác tìm ứng viên công khai, lưu ứng viên và gửi yêu cầu phỏng vấn. Quản trị viên duyệt hồ sơ, chuyển lời mời và theo dõi số liệu.
+
+## Yêu cầu cài đặt
+
+- JDK 17 trở lên. Kiểm tra bằng `java -version`.
+- MySQL 8 đang chạy. Mặc định ứng dụng kết nối `localhost:3306`.
+- Kết nối mạng ở lần đầu để Maven Wrapper tải Maven và các thư viện cần thiết. Trình duyệt tải Bootstrap và Chart.js qua CDN.
+
+## Chạy cục bộ
+
+Mở terminal tại thư mục chứa `pom.xml`. Với cấu hình mặc định, app dùng profile `dev` và kết nối MySQL bằng tài khoản `root` không mật khẩu. Nếu cấu hình MySQL khác, đặt `DB_URL`, `DB_USERNAME` và `DB_PASSWORD` trong terminal hoặc cấu hình chạy của IDE. [`.env.example`](.env.example) là mẫu tên biến để đối chiếu. Khi chạy lệnh bên dưới, Spring Boot đọc các biến đã được đưa vào môi trường của tiến trình.
+
+**Windows (PowerShell)**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+**macOS hoặc Linux**
+
+```bash
+./mvnw spring-boot:run
+```
+
+Mở [Career Connect trên máy cục bộ](http://localhost:8080). Với URL mặc định, MySQL Connector/J tạo schema `career_connect_db` nếu chưa có và tài khoản DB có quyền tạo schema. Flyway tạo bảng và nạp dữ liệu mẫu ở lần chạy đầu. Nếu tài khoản thiếu quyền tạo schema, tạo schema trước rồi cấp quyền cho tài khoản chạy app.
+
+Để chạy test, trỏ `DB_URL` vào một schema MySQL kiểm thử rồi chạy `.\mvnw.cmd test` hoặc `./mvnw test`.
 
 ## Quy ước làm việc
 - Nhánh: `feature/<mã-task>-<tên-ngắn>`, ví dụ `feature/t4e795e-khoi-tao-du-an`
@@ -17,9 +37,11 @@ Web hồ sơ năng lực và kết nối tuyển dụng (Spring Boot 4, Java 17,
 - Thay đổi DB: tạo file migration mới `V<số>__mo_ta.sql`, không sửa file đã merge
 
 ## Tài liệu
+- Kịch bản bảo vệ và dữ liệu mẫu: [Demo 15 phút](docs/demo-15-phut.md)
 - Thiết kế CSDL và ERD: [docs/database-design.md](docs/database-design.md)
 - User story: [docs/user-stories.md](docs/user-stories.md)
 - Wireframe: [docs/wireframes.md](docs/wireframes.md)
+- Kiểm thử bảo mật: [docs/security.md](docs/security.md)
 
 ## Tài khoản mẫu
 Dữ liệu mẫu được Flyway tự tạo khi chạy ứng dụng lần đầu trên database trống (file `V2__seed_data.sql`). Tất cả là dữ liệu giả.
@@ -34,4 +56,24 @@ Mật khẩu chung cho mọi tài khoản: `Demo@1234`
 | STUDENT | sv01@example.com ... sv15@example.com | sv01–sv11: đã duyệt, công khai · sv12–sv14: chờ duyệt · sv15: nháp |
 | STUDENT (bị khoá) | sv.bikhoa@example.com | Dùng để thử đăng nhập tài khoản bị khoá |
 
-Muốn tạo lại dữ liệu từ đầu: xoá database `career_connect_db` rồi chạy lại ứng dụng.
+Để diễn tập lại từ trạng thái ban đầu, trỏ `DB_URL` vào một schema demo mới. Xem lệnh mẫu trong [kịch bản bảo vệ](docs/demo-15-phut.md).
+
+## Ảnh giao diện
+
+### Đăng ký sinh viên
+
+![Form đăng ký sinh viên](docs/screenshots/register-1366.png)
+
+### Hồ sơ của tôi
+
+![Trang hồ sơ sinh viên với trạng thái và mức hoàn thiện](docs/screenshots/student-profile-1366.png)
+
+### Đối tác tìm ứng viên
+
+![Trang tìm ứng viên với các bộ lọc](docs/screenshots/candidate-search-1366.png)
+
+### Thống kê quản trị
+
+![Dashboard quản trị với bốn biểu đồ](docs/screenshots/admin-1366.png)
+
+[Xem hồ sơ sinh viên ở 375 px](docs/screenshots/student-profile-375.png)
