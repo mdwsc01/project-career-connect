@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Career Connect — API tìm ứng viên
+  version: '1.0'
+servers:
+  - url: ..
+paths:
+  /api/candidates:
+    get:
+      summary: Tìm hồ sơ công khai
+      security:
+        - PartnerKey: []
+      parameters:
+        - name: q
+          in: query
+          description: Từ khóa theo họ tên hoặc vị trí mong muốn.
+          schema: {type: string}
+        - name: location
+          in: query
+          description: Nơi làm việc mong muốn.
+          schema: {type: string}
+        - name: skill
+          in: query
+          description: ID kỹ năng hiện. Lặp lại tham số để lọc theo tất cả kỹ năng.
+          style: form
+          explode: true
+          schema: {type: array, maxItems: 20, items: {type: integer, format: int64}}
+        - name: level
+          in: query
+          description: Mức tối thiểu theo thứ tự của skill. Bỏ qua cả tham số để dùng mức 1.
+          style: form
+          explode: true
+          schema: {type: array, maxItems: 20, items: {type: integer, minimum: 1, maximum: 5}}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [UPDATED, COMPLETENESS], default: UPDATED}
+        - name: page
+          in: query
+          description: Trang bắt đầu từ 1, mỗi trang 10 hồ sơ. Trang vượt phạm vi được đưa về trang cuối.
+          schema: {type: integer, default: 1}
+      responses:
+        '200':
+          description: Một trang hồ sơ công khai. Kết quả không có trường liên hệ.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: {type: integer}
+                  pageSize: {type: integer}
+                  totalItems: {type: integer, format: int64}
+                  totalPages: {type: integer}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer, format: int64}
+                        fullName: {type: string}
+                        desiredPosition: {type: string, nullable: true}
+                        workLocation: {type: string, nullable: true}
+                        completeness: {type: integer}
+                        updatedAt:
+                          type: string
+                          description: Thời gian cục bộ, không kèm múi giờ.
+        '400':
+          description: Giá trị phân trang hoặc bộ lọc kỹ năng không hợp lệ.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401':
+          description: Thiếu khóa, khóa sai hoặc tài khoản đối tác không còn hoạt động.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  securitySchemes:
+    PartnerKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: {type: string}
