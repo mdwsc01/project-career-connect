@@ -22,6 +22,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      MAIL_HOST: mailhog
       DB_URL: jdbc:mysql://db:3306/career_connect_db?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
       DB_USERNAME: career_connect
       DB_PASSWORD: ${COMPOSE_DB_PASSWORD:-career-connect-local}
@@ -30,6 +31,11 @@ services:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     volumes:
       - uploads:/app/uploads
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   mysql-data:
