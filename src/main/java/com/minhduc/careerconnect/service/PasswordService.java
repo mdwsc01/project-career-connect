@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,14 +38,16 @@ public class PasswordService {
     private final UserRepository userRepository;
     private final PasswordResetCodeRepository codeRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
     public PasswordService(UserRepository userRepository,
                            PasswordResetCodeRepository codeRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder, ApplicationEventPublisher events) {
         this.userRepository = userRepository;
         this.codeRepository = codeRepository;
         this.passwordEncoder = passwordEncoder;
+        this.events = events;
     }
 
     // ------------------------------------------------------------------ đổi mật khẩu
@@ -68,7 +71,7 @@ public class PasswordService {
 
     /**
      * Sinh mã OTP 6 số cho email (nếu email tồn tại), lưu dạng mã hoá, hết hạn sau 10 phút.
-     * Thay cho gửi email: ghi mã ra log. Email không tồn tại thì không làm gì
+     * Gửi email sau khi lưu mã. Email không tồn tại thì không làm gì
      * (giao diện vẫn báo như nhau để không lộ email nào có trong hệ thống).
      */
     @Transactional
@@ -86,8 +89,7 @@ public class PasswordService {
         codeRepository.insert(userId, passwordEncoder.encode(code),
                 LocalDateTime.now().plusMinutes(CODE_VALID_MINUTES));
 
-        // Thay cho gửi email
-        log.info("[OTP] Mã đặt lại mật khẩu cho {}: {} (hết hạn sau {} phút)", email, code, CODE_VALID_MINUTES);
+        events.publishEvent(new LocalMailService.PasswordReset(email, code, CODE_VALID_MINUTES));
     }
 
     /**

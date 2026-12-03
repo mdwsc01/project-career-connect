@@ -34,6 +34,9 @@ import com.minhduc.careerconnect.service.PasswordService.ResetResult;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class PasswordServiceTest {
 
+    @org.mockito.Mock
+    private org.springframework.context.ApplicationEventPublisher events;
+
     private static final String EMAIL = "sv03@example.com";
 
     @Mock

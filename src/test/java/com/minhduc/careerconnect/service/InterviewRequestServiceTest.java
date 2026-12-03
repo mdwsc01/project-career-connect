@@ -26,7 +26,8 @@ class InterviewRequestServiceTest {
     private static final String EMAIL = "candidate@example.com";
     private final InterviewRequestRepository requests = mock(InterviewRequestRepository.class);
     private final NotificationRepository notices = mock(NotificationRepository.class);
-    private final InterviewRequestService service = new InterviewRequestService(requests, notices);
+    private final InterviewRequestService service = new InterviewRequestService(requests, notices,
+            mock(org.springframework.context.ApplicationEventPublisher.class));
 
     @Test
     void accountWithoutCompanyCannotSendOrNotify() {

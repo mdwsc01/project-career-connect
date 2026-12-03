@@ -2,6 +2,7 @@ package com.minhduc.careerconnect.service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import org.springframework.context.ApplicationEventPublisher;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -13,6 +14,8 @@ import com.minhduc.careerconnect.exception.ResourceNotFoundException;
 import com.minhduc.careerconnect.repository.InterviewRequestRepository;
 import com.minhduc.careerconnect.repository.InterviewRequestRepository.Sender;
 import com.minhduc.careerconnect.repository.NotificationRepository;
+import com.minhduc.careerconnect.service.LocalMailService.InterviewKind;
+import com.minhduc.careerconnect.service.LocalMailService.InterviewUpdate;
 
 @Service
 public class InterviewRequestService {
@@ -20,10 +23,13 @@ public class InterviewRequestService {
     private static final ZoneId INTERVIEW_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final InterviewRequestRepository requests;
     private final NotificationRepository notifications;
+    private final ApplicationEventPublisher events;
 
-    public InterviewRequestService(InterviewRequestRepository requests, NotificationRepository notifications) {
+    public InterviewRequestService(InterviewRequestRepository requests, NotificationRepository notifications,
+                                   ApplicationEventPublisher events) {
         this.requests = requests;
         this.notifications = notifications;
+        this.events = events;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -43,6 +49,7 @@ public class InterviewRequestService {
         }
         requests.insert(sender, profileId, form);
         notifications.interviewCreated();
+        events.publishEvent(new InterviewUpdate(0, InterviewKind.CREATED));
     }
 
     @Transactional
@@ -51,6 +58,7 @@ public class InterviewRequestService {
             return false;
         }
         notifications.interviewForwarded(id);
+        events.publishEvent(new InterviewUpdate(id, InterviewKind.FORWARDED));
         return true;
     }
 
@@ -60,6 +68,7 @@ public class InterviewRequestService {
             return false;
         }
         notifications.interviewAnswered(id, declineReason == null);
+        events.publishEvent(new InterviewUpdate(id, declineReason == null ? InterviewKind.ACCEPTED : InterviewKind.DECLINED));
         return true;
     }
 }

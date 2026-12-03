@@ -69,6 +69,21 @@ Chạy `docker compose down` để dừng app và MySQL. Các volume giữ datab
 
 Workflow **Build and test** chạy khi mở hoặc cập nhật PR và khi có commit lên `main`. Workflow dùng MySQL riêng cho suite thông thường, bật ca Testcontainers và chạy thử Compose bằng cách kiểm tra trang đăng nhập. Xem kết quả trong tab **Actions** hoặc **Checks** của PR.
 
+## Kiểm tra email bằng MailHog
+
+Khi chạy bằng Compose, mở [hộp thư MailHog](http://localhost:8025). Nếu đang chạy app bằng Maven trên Windows, tải tệp phù hợp từ [MailHog Releases](https://github.com/mailhog/MailHog/releases) và chạy từ thư mục chứa tệp. Ví dụ cho Windows 64 bit:
+
+```powershell
+.\MailHog_windows_amd64.exe -smtp-bind-addr 127.0.0.1:1025 -api-bind-addr 127.0.0.1:8025 -ui-bind-addr 127.0.0.1:8025
+```
+
+App mặc định gửi SMTP tới `127.0.0.1:1025`. Có thể đặt `MAIL_HOST`, `MAIL_PORT` và `MAIL_FROM` trong môi trường chạy nếu cần.
+
+- **OTP** — Mở **Quên mật khẩu**, nhập email tài khoản mẫu rồi xem mã trong MailHog. Mã có hiệu lực 10 phút.
+- **Phỏng vấn** — Đối tác gửi yêu cầu để admin nhận email. Admin chuyển lời mời để sinh viên nhận email. Khi sinh viên phản hồi, đối tác đã gửi lời mời nhận email.
+
+MailHog giữ thư cục bộ để kiểm thử. App gửi thư sau khi lưu thành công và không ghi OTP vào log.
+
 ## Tài khoản mẫu
 
 Dữ liệu mẫu được Flyway tự tạo khi chạy ứng dụng lần đầu trên database trống (file `V2__seed_data.sql`). Tất cả là dữ liệu giả.
