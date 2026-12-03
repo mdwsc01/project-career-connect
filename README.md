@@ -84,6 +84,24 @@ App mặc định gửi SMTP tới `127.0.0.1:1025`. Có thể đặt `MAIL_HOST
 
 MailHog giữ thư cục bộ để kiểm thử. App gửi thư sau khi lưu thành công và không ghi OTP vào log.
 
+## API tìm ứng viên cho đối tác
+
+`GET /api/candidates` dùng các tham số của trang tìm kiếm, trả JSON và phân trang từ 1. Swagger UI ở `/api-docs/index.html`; đặc tả OpenAPI ở `/api-docs/openapi.yaml`.
+
+Mỗi tiến trình app nhận một cặp tài khoản đối tác và mã băm khóa. API bị khóa khi chưa cấu hình. Tạo khóa riêng trong PowerShell trước khi chạy app:
+
+```powershell
+$apiKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$sha256 = [System.Security.Cryptography.SHA256]::Create()
+$digest = $sha256.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($apiKey))
+$env:CANDIDATE_API_KEY_SHA256 = ([System.BitConverter]::ToString($digest)).Replace('-', '').ToLowerInvariant()
+$sha256.Dispose()
+$env:CANDIDATE_API_PARTNER_EMAIL = 'doitac1@example.com'
+.\mvnw.cmd spring-boot:run
+```
+
+Giữ khóa gốc và gửi qua header `X-API-Key`. Trên Swagger UI, nhập khóa vào **Authorize**. Tài khoản phải có vai trò đối tác và chưa bị khóa. Với môi trường ngoài máy cục bộ, dùng HTTPS.
+
 ## Tài khoản mẫu
 
 Dữ liệu mẫu được Flyway tự tạo khi chạy ứng dụng lần đầu trên database trống (file `V2__seed_data.sql`). Tất cả là dữ liệu giả.

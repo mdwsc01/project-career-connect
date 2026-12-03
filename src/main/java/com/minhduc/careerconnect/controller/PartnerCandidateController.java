@@ -3,7 +3,6 @@ package com.minhduc.careerconnect.controller;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -51,9 +50,9 @@ public class PartnerCandidateController {
                          @RequestParam MultiValueMap<String, String> params, Principal partner,
                          HttpServletRequest request, Model model) {
         List<Skill> options = skills.search(null, null, "SHOWN");
-        Set<Long> availableSkills = options.stream().map(Skill::id).collect(Collectors.toSet());
+        var availableSkills = options.stream().map(Skill::id).collect(Collectors.toSet());
         List<SkillRequirement> requirements = new ArrayList<>();
-        boolean valid = readSkills(params, availableSkills, requirements);
+        boolean valid = CandidateSearch.readSkills(params, availableSkills, requirements);
         Sort order = "COMPLETENESS".equals(sort) ? Sort.COMPLETENESS : Sort.UPDATED;
         CandidateSearch filter = new CandidateSearch(q.strip(), location.strip(), List.copyOf(requirements), order);
 
@@ -77,31 +76,5 @@ public class PartnerCandidateController {
             model.addAttribute("filterError", "Kiểm tra kỹ năng và mức tối thiểu (từ 1 đến 5), rồi tìm lại.");
         }
         return "partner/candidates";
-    }
-
-    private static boolean readSkills(MultiValueMap<String, String> params, Set<Long> availableSkills,
-                                      List<SkillRequirement> requirements) {
-        List<String> ids = params.getOrDefault("skill", List.of());
-        List<String> levels = params.getOrDefault("level", List.of());
-        if (ids.size() > CandidateSearch.MAX_SKILLS || (!levels.isEmpty() && levels.size() != ids.size())) {
-            return false;
-        }
-        try {
-            for (int i = 0; i < ids.size(); i++) {
-                if (ids.get(i).isBlank()) {
-                    continue;
-                }
-                long id = Long.parseLong(ids.get(i));
-                int level = levels.isEmpty() ? 1 : Integer.parseInt(levels.get(i));
-                SkillLevel.of(level);
-                if (!availableSkills.contains(id)) {
-                    return false;
-                }
-                requirements.add(new SkillRequirement(id, level));
-            }
-            return true;
-        } catch (IllegalArgumentException exception) {
-            return false;
-        }
     }
 }
